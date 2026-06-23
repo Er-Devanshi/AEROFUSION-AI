@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>AEROFUSION AI Analysis</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <h1 class="text-center mb-5">
+
+        Dataset Analysis
+
+    </h1>
+
+    <h3>
+
+        Detected Columns
+
+    </h3>
+
+    <table class="table table-bordered">
+
+        <tr>
+
+            <th>Column Name</th>
+
+            <th>Detected Type</th>
+
+        </tr>
+
+        {% for column, dtype in column_info.items() %}
+
+        <tr>
+
+            <td>{{column}}</td>
+
+            <td>{{dtype}}</td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <hr>
+
+    <form action="/relationships" method="POST">
+
+        <input
+            type="hidden"
+            name="filename"
+            value="{{filename}}">
+
+        <div class="row">
+
+            <!-- X AXIS -->
+
+            <div class="col-md-6">
+
+                <h3>
+
+                    Select X Variables
+
+                </h3>
+
+                {% for column in column_info.keys() %}
+
+                <div class="form-check">
+
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="x_columns"
+                        value="{{column}}">
+
+                    <label class="form-check-label">
+
+                        {{column}}
+
+                    </label>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- Y AXIS -->
+
+            <div class="col-md-6">
+
+                <h3>
+
+                    Select Y Variables
+
+                </h3>
+
+                {% for column in column_info.keys() %}
+
+                <div class="form-check">
+
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="y_columns"
+                        value="{{column}}">
+
+                    <label class="form-check-label">
+
+                        {{column}}
+
+                    </label>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <br>
+
+        <button
+    type="submit"
+    class="btn btn-success">
+
+    Generate Relationships
+
+</button>
+
+    </form>
+
+</div>
+
+</body>
+
+</html>
