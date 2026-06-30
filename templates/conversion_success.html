@@ -1,47 +1,32 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
+{% block title %}AEROFUSION AI - Conversion Successful{% endblock %}
 
-<title>Conversion Successful</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
-rel="stylesheet">
-
-</head>
-
-<body>
-
-<div class="container text-center mt-5">
-
-<h1 class="text-success">
-
-✅ File Converted Successfully
-
-</h1>
-
-<br>
-
-<a href="/download/{{filename}}"
-class="btn btn-primary">
-
-Download Converted File
-
-</a>
-
-<br><br>
-
-<a href="/analyze/{{filename}}"
-class="btn btn-success">
-
-Analyze File
-
-</a>
-
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-md-6">
+        <div class="card shadow border-success">
+            <div class="card-header text-center bg-success text-white">
+                <h3 class="mb-0">✅ Conversion Successful</h3>
+            </div>
+            <div class="card-body p-4 text-center">
+                <div class="my-3">
+                    <p class="text-muted">
+                        Your telemetry dataset file has been reformatted and saved successfully.
+                    </p>
+                    <code class="d-block bg-light p-2 rounded mb-4 text-break">{{ filename }}</code>
+                </div>
+                
+                <div class="d-grid gap-3">
+                    <a href="/download/{{ filename }}" class="btn btn-primary py-2 fs-5">
+                        📥 Download Converted File
+                    </a>
+                    <a href="/analyze/{{ filename }}" class="btn btn-success py-2 fs-5">
+                        📊 Proceed to Dataset Analysis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
-
-
-
-</body>
-
-</html>
+{% endblock %}

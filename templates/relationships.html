@@ -1,124 +1,63 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
+{% block title %}AEROFUSION AI - Choose Visualizations{% endblock %}
 
-<title>Relationships</title>
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">📊 Plot Generation Options</h4>
+            </div>
+            <div class="card-body p-4">
+                <form action="/visualize" method="POST">
+                    <input type="hidden" name="filename" value="{{ filename }}">
+                    
+                    <h5 class="text-primary mb-3">1. Check Relationships to Graph:</h5>
+                    <div class="card bg-light p-3 mb-4" style="max-height: 250px; overflow-y: auto;">
+                        {% for relation in relationships %}
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="relationships" id="rel_{{ loop.index }}" value="{{ relation }}">
+                            <label class="form-check-label text-dark fw-semibold" for="rel_{{ loop.index }}">
+                                {{ relation }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
-rel="stylesheet">
+                    <div class="row">
+                        <!-- Scaling Method selection -->
+                        <div class="col-md-6 mb-4">
+                            <h5 class="text-success mb-3">2. Scaling Method:</h5>
+                            <label for="scalingSelect" class="form-label text-muted small">Standardizes dynamic ranges of different parameters.</label>
+                            <select name="scaling" id="scalingSelect" class="form-select py-2">
+                                <option value="none">No Scaling (Raw values)</option>
+                                <option value="minmax">Min-Max Scaling (Scale to 0-1)</option>
+                                <option value="standard">Standard Scaling (Z-score mean=0, std=1)</option>
+                            </select>
+                        </div>
 
-</head>
+                        <!-- Graph Type selection -->
+                        <div class="col-md-6 mb-4">
+                            <h5 class="text-warning mb-3">3. Graph Type:</h5>
+                            <label for="graphTypeSelect" class="form-label text-muted small">Select drawing element for plot points.</label>
+                            <select name="graph_type" id="graphTypeSelect" class="form-select py-2">
+                                <option value="line">Line Plot</option>
+                                <option value="scatter">Scatter Plot</option>
+                                <option value="bar">Bar Plot</option>
+                            </select>
+                        </div>
+                    </div>
 
-<body>
-
-<div class="container mt-5">
-
-<h1>
-
-Select Relationships
-
-</h1>
-
-<form
-action="/visualize"
-method="POST">
-
-<input
-type="hidden"
-name="filename"
-value="{{filename}}">
-
-{% for relation in relationships %}
-
-<div class="form-check">
-
-<input
-class="form-check-input"
-type="checkbox"
-name="relationships"
-value="{{relation}}">
-
-<label class="form-check-label">
-
-{{relation}}
-
-</label>
-
+                    <div class="border-top pt-3 text-end">
+                        <a href="/analyze/{{ filename }}" class="btn btn-secondary px-4 py-2 me-2">Back to Columns</a>
+                        <button type="submit" class="btn btn-primary px-5 py-2">
+                            Generate Dashboard 🚀
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
-
-{% endfor %}
-
-<hr>
-
-<h3>Scaling Method</h3>
-
-<select
-name="scaling"
-class="form-select">
-
-<option value="none">
-
-No Scaling
-
-</option>
-
-<option value="minmax">
-
-Min-Max Scaling
-
-</option>
-
-<option value="standard">
-
-Standard Scaling
-
-</option>
-
-</select>
-
-<br>
-
-<h3>Graph Type</h3>
-
-<select
-name="graph_type"
-class="form-select">
-
-<option value="line">
-
-Line Plot
-
-</option>
-
-<option value="scatter">
-
-Scatter Plot
-
-</option>
-
-<option value="bar">
-
-Bar Plot
-
-</option>
-
-</select>
-
-<br>
-
-<button
-type="submit"
-class="btn btn-primary">
-
-Generate Visualization
-
-</button>
-
-</form>
-
-</div>
-
-</body>
-
-</html>
+{% endblock %}
