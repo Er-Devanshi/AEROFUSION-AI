@@ -1,46 +1,205 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}AEROFUSION AI - Telemetry Dashboard{% endblock %}</title>
     <!-- Modern typography (Inter) -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Upgraded Bootstrap 5.3.3 CSS -->
+
+    <!-- Bootstrap 5.3.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    
+
     <style>
+        /* ============================================================
+           CSS VARIABLES — Dark / Light Mode
+           We use the [data-theme] attribute on the <html> tag.
+           JavaScript reads/writes it and saves the preference to
+           localStorage so it persists across page loads.
+           ============================================================ */
+        :root,
+        [data-theme="light"] {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --card-header-bg: #ffffff;
+            --card-border: #f1f3f5;
+            --text-color: #212529;
+            --muted-color: #6c757d;
+            --navbar-bg: #212529;
+            --footer-bg: #212529;
+            --footer-text: #adb5bd;
+            --table-striped: rgba(0, 0, 0, .04);
+            --input-bg: #ffffff;
+            --input-border: #dee2e6;
+            --input-text: #212529;
+            --alert-info-bg: #cff4fc;
+            --alert-info-border: #9eeaf9;
+            --alert-info-text: #055160;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --card-bg: #1e1e2e;
+            --card-header-bg: #252535;
+            --card-border: #2e2e44;
+            --text-color: #e0e0e0;
+            --muted-color: #9e9e9e;
+            --navbar-bg: #0d0d1a;
+            --footer-bg: #0d0d1a;
+            --footer-text: #6c757d;
+            --table-striped: rgba(255, 255, 255, .04);
+            --input-bg: #2a2a3e;
+            --input-border: #3e3e5e;
+            --input-text: #e0e0e0;
+            --alert-info-bg: #1a3a4a;
+            --alert-info-border: #1e5f74;
+            --alert-info-text: #7ec8e3;
+        }
+
+        /* ============================================================
+           GLOBAL THEME APPLICATION
+           ============================================================ */
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8f9fa;
-            color: #212529;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
-        
+
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+            margin-bottom: 1.5rem;
+            background-color: var(--card-bg);
+            transition: background-color 0.3s ease;
+        }
+
+        .card-header {
+            background-color: var(--card-header-bg) !important;
+            border-bottom: 1px solid var(--card-border);
+            font-weight: 600;
+            border-top-left-radius: 12px !important;
+            border-top-right-radius: 12px !important;
+            padding: 1rem 1.25rem;
+            color: var(--text-color);
+        }
+
+        /* Dark header cards (e.g., bg-dark, bg-secondary) keep their own color */
+        .card-header.bg-dark,
+        .card-header.bg-secondary {
+            color: #ffffff !important;
+        }
+
+        /* Override Bootstrap table colors for dark mode */
+        [data-theme="dark"] .table {
+            color: var(--text-color);
+            border-color: var(--card-border);
+        }
+
+        [data-theme="dark"] .table-striped>tbody>tr:nth-of-type(odd)>* {
+            background-color: var(--table-striped);
+            color: var(--text-color);
+        }
+
+        [data-theme="dark"] .table-light th,
+        [data-theme="dark"] .table thead.table-light {
+            background-color: var(--card-header-bg) !important;
+            color: var(--text-color) !important;
+        }
+
+        [data-theme="dark"] .table-dark {
+            background-color: #0d0d1a !important;
+        }
+
+        /* Forms */
+        [data-theme="dark"] .form-control,
+        [data-theme="dark"] .form-select {
+            background-color: var(--input-bg);
+            border-color: var(--input-border);
+            color: var(--input-text);
+        }
+
+        [data-theme="dark"] .form-check-label {
+            color: var(--text-color);
+        }
+
+        /* Alerts */
+        [data-theme="dark"] .alert-info {
+            background-color: var(--alert-info-bg);
+            border-color: var(--alert-info-border);
+            color: var(--alert-info-text);
+        }
+
+        [data-theme="dark"] .alert-success {
+            background-color: #1a3a2e;
+            border-color: #1e5f3e;
+            color: #75c99a;
+        }
+
+        [data-theme="dark"] .alert-warning {
+            background-color: #3a300a;
+            border-color: #5f4e1e;
+            color: #d4a017;
+        }
+
+        [data-theme="dark"] .alert-danger {
+            background-color: #3a1a1a;
+            border-color: #5f1e1e;
+            color: #e57373;
+        }
+
+        /* bg-light sections in dark mode */
+        [data-theme="dark"] .bg-light {
+            background-color: var(--card-header-bg) !important;
+        }
+
+        /* Text overrides */
+        [data-theme="dark"] .text-dark {
+            color: var(--text-color) !important;
+        }
+
+        [data-theme="dark"] .text-muted {
+            color: var(--muted-color) !important;
+        }
+
+        /* List group items */
+        [data-theme="dark"] .list-group-item {
+            background-color: var(--card-bg);
+            border-color: var(--card-border);
+            color: var(--text-color);
+        }
+
+        /* Navbar */
         .navbar-brand {
             font-weight: 700;
             letter-spacing: 0.5px;
         }
 
-        .card {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            margin-bottom: 1.5rem;
-            background-color: #ffffff;
+        /* ============================================================
+           THEME TOGGLE BUTTON in Navbar
+           ============================================================ */
+        #themeToggleBtn {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 20px;
+            color: #ffffff;
+            padding: 4px 14px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
 
-        .card-header {
-            background-color: #ffffff;
-            border-bottom: 1px solid #f1f3f5;
-            font-weight: 600;
-            border-top-left-radius: 12px !important;
-            border-top-right-radius: 12px !important;
-            padding: 1rem 1.25rem;
+        #themeToggleBtn:hover {
+            background: rgba(255, 255, 255, 0.15);
         }
 
+        /* Buttons */
         .btn-primary {
             background-color: #0d6efd;
             border: none;
@@ -69,7 +228,8 @@
             transform: translateY(-1px);
         }
 
-        /* Loading Spinner Overlay Styling */
+        /* Loading Spinner Overlay */
+        /* Loading Spinner Overlay */
         #loading-overlay {
             position: fixed;
             top: 0;
@@ -77,77 +237,139 @@
             width: 100%;
             height: 100%;
             background-color: rgba(255, 255, 255, 0.85);
+
             display: none;
-            flex-direction: column;
+
             justify-content: center;
             align-items: center;
+            flex-direction: column;
+
             z-index: 9999;
         }
 
+        [data-theme="dark"] #loading-overlay {
+            background-color: rgba(18, 18, 18, 0.88);
+        }
+
+        [data-theme="dark"] #loading-overlay h5,
+        [data-theme="dark"] #loading-overlay p {
+            color: #e0e0e0 !important;
+        }
+
+        /* Footer */
         footer {
             margin-top: auto;
-            background-color: #212529;
-            color: #adb5bd;
+            background-color: var(--footer-bg);
+            color: var(--footer-text);
             padding: 1.5rem 0;
             font-size: 0.9rem;
+            transition: background-color 0.3s ease;
         }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
+
 <body>
 
-    <!-- Professional Slate Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <!-- ============================================================
+         NAVBAR
+         Added: Dark/Light mode toggle button on the right side
+         ============================================================ -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background-color: var(--navbar-bg);">
         <div class="container">
             <a class="navbar-brand" href="/">🚀 AEROFUSION AI</a>
-            <button class="navbar-dark navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+
+                <ul class="navbar-nav me-auto">
                     <li class="nav-item">
                         <a class="nav-link active" href="/">Home</a>
                     </li>
                 </ul>
+                <!-- Dark / Light Mode Toggle -->
+                <button id="themeToggleBtn" title="Toggle dark/light mode">
+                    🌙 Dark Mode
+                </button>
             </div>
         </div>
     </nav>
-
     <!-- Main Container -->
     <div class="container my-4 flex-grow-1">
         {% block content %}{% endblock %}
     </div>
-
-    <!-- Reusable Footer -->
     <footer class="text-center">
         <div class="container">
             <p class="mb-0">AEROFUSION AI - Telemetry Intelligence Dashboard &copy; 2026</p>
-            <small class="text-muted">Developed for Flight Telemetry Analysis and Outlier Detection</small>
+
+            <small>Developed for Flight Telemetry Analysis and Outlier Detection</small>
         </div>
     </footer>
 
-    <!-- Global Loading Overlay -->
+    <!-- Global Loading Overlay (shown when forms are submitted) -->
     <div id="loading-overlay">
         <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
             <span class="visually-hidden">Loading...</span>
         </div>
-        <h5 class="mt-3 text-dark fw-semibold">Processing Telemetry Data...</h5>
+
+        <h5 class="mt-3 fw-semibold">Processing Telemetry Data...</h5>
         <p class="text-muted">Analyzing structures and running diagnostics.</p>
     </div>
-
     <!-- Bootstrap 5.3.3 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // JS to display loading indicator when forms are submitted
-        document.addEventListener("DOMContentLoaded", function() {
+
+        // ============================================================
+        // LOADING SPINNER
+        // Show the spinner overlay whenever a form is submitted so
+        // the user knows the server is working.
+        // ============================================================
+        document.addEventListener("DOMContentLoaded", function () {
             const forms = document.querySelectorAll("form");
             forms.forEach(form => {
-                form.addEventListener("submit", function() {
+
+                form.addEventListener("submit", function () {
                     document.getElementById("loading-overlay").style.display = "flex";
                 });
             });
         });
+        // ============================================================
+        // DARK / LIGHT MODE TOGGLE
+        //
+        // How it works:
+        // 1. We store the user preference in localStorage ("theme").
+        // 2. On every page load, we read localStorage and apply the
+        //    saved theme immediately to the <html> tag.
+        // 3. The toggle button flips between "light" and "dark".
+        // 4. CSS variables on [data-theme="dark"] override all colors.
+        // ============================================================
+        (function () {
+            const root = document.documentElement;       // <html> tag
+            const btn = document.getElementById("themeToggleBtn");
+            // Read saved preference; default is "light"
+            const saved = localStorage.getItem("theme") || "light";
+            applyTheme(saved);
+            // Button click: flip the theme
+            if (btn) {
+                btn.addEventListener("click", function () {
+                    const current = root.getAttribute("data-theme") || "light";
+                    const next = current === "light" ? "dark" : "light";
+                    applyTheme(next);
+                    localStorage.setItem("theme", next);   // persist preference
+                });
+            }
+            // Helper: set the attribute and update button label
+            function applyTheme(theme) {
+                root.setAttribute("data-theme", theme);
+                if (btn) {
+                    btn.textContent = theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+                }
+            }
+        })();
     </script>
     {% block extra_js %}{% endblock %}
 </body>
+
 </html>

@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
 {% block title %}AEROFUSION AI - Telemetry Intelligence{% endblock %}
-
 {% block content %}
 <div class="row justify-content-center my-5">
     <div class="col-md-6">
@@ -10,19 +8,30 @@
                 <h3 class="mb-0">✈️ Upload Telemetry Dataset</h3>
             </div>
             <div class="card-body p-4 text-center">
-                <p class="text-muted mb-4">
-                    Upload your flight telemetry log file (CSV or formatted text) to begin anomaly detection and PCA analysis.
+                <!-- Workflow description: Upload → Auto-detect → Analyze -->
+                <p class="text-muted mb-2">
+                    Upload your flight telemetry log file (CSV or formatted text) to begin
+                    anomaly detection and PCA analysis.
                 </p>
-                
+                <p class="text-muted small mb-4">
+                    The delimiter is detected automatically — no manual selection needed.
+                </p>
+                <!-- Supported delimiters info badge row -->
+                <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
+                    <span class="badge bg-secondary">Comma (,)</span>
+                    <span class="badge bg-secondary">Semicolon (;)</span>
+                    <span class="badge bg-secondary">Pipe (|)</span>
+                    <span class="badge bg-secondary">Tab (\t)</span>
+                </div>
                 <form action="/upload" method="POST" enctype="multipart/form-data">
                     <div class="mb-4">
                         <label for="fileInput" class="form-label fw-semibold">Choose Telemetry File</label>
                         <input type="file" name="file" id="fileInput" class="form-control" required>
                         <div class="form-text">Supported formats: .csv, .txt (max 16MB)</div>
                     </div>
-                    
+                    <!-- Button text updated: no longer mentions delimiter conversion -->
                     <button type="submit" class="btn btn-primary w-100 py-2">
-                        Upload & Detect Delimiter
+                        🚀 Upload &amp; Analyze
                     </button>
                 </form>
             </div>
