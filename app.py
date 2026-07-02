@@ -688,6 +688,17 @@ def visualize():
             )
         )
 
+        # Current Position marker (Magenta dot for live animated updates in simulation)
+        fig_map.add_trace(
+            go.Scattermapbox(
+                lat=[df[lat_col].iloc[0]],
+                lon=[df[lon_col].iloc[0]],
+                mode="markers",
+                marker=go.scattermapbox.Marker(size=14, color="#e83e8c"),
+                name="Current Position"
+            )
+        )
+
         fig_map.update_layout(
             mapbox_style="open-street-map",
             margin={"r": 0, "t": 40, "l": 0, "b": 0},
@@ -735,7 +746,12 @@ def visualize():
         telemetry_json=df.to_json(orient="records"),
         summary_info=report["summary_info"],
         relationships=relationships,
-        filename=safe_name
+        filename=safe_name,
+        altitude_column=alt_col,
+        velocity_column=vel_col,
+        acceleration_column=acc_col,
+        latitude_column=lat_col,
+        longitude_column=lon_col
     )
 
 
