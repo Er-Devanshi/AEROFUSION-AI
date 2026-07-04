@@ -128,6 +128,11 @@ def compute_telemetry_report(filepath, relationships):
     num_numeric_cols = len(numeric_df.columns)
     if num_numeric_cols > 1:
         corr_matrix = numeric_df.corr().abs()
+        print("Numeric Columns:")
+        print(numeric_df.columns.tolist())
+
+        print("Correlation Matrix:")
+        print(corr_matrix)
         strong_corr_count = 0
         total_pairs = 0
         cols = list(corr_matrix.columns)
@@ -546,18 +551,34 @@ def visualize():
     # 2. Heatmap
     heatmap_html = ""
     if len(numeric_df.columns) > 1:
-        corr_matrix = numeric_df.corr()
-        heatmap = px.imshow(
-            corr_matrix,
-            text_auto=True,
-            aspect="auto",
-            title="Correlation Heatmap"
-        )
-        heatmap.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)"
-        )
-        heatmap_html = heatmap.to_html(full_html=False)
+        numeric_df = numeric_df.apply(pd.to_numeric, errors="coerce")
+        numeric_df = numeric_df.dropna(axis=1, how="all")
+
+        corr_matrix = numeric_df.corr(numeric_only=True)
+
+        print(corr_matrix)
+    heatmap = go.Figure(
+       data=go.Heatmap(
+        z=corr_matrix.values,
+        x=corr_matrix.columns,
+        y=corr_matrix.index,
+        colorscale="Plasma",
+        zmin=-1,
+        zmax=1
+       )
+    )
+
+    heatmap.update_layout(
+    title="Correlation Heatmap",
+    height=500,
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor="rgba(0,0,0,0)"
+    )
+
+    heatmap_html = heatmap.to_html(
+    full_html=False,
+    include_plotlyjs=False
+    )
 
     # 3. PCA Dimensionality Reduction
     pca_plot_html = ""
@@ -720,7 +741,7 @@ def visualize():
         "max_velocity": round(df[vel_col].max(), 2) if vel_col else "N/A",
         "max_acceleration": round(df[acc_col].max(), 2) if acc_col else "N/A"
     }
-
+    print(df.columns.tolist())
     return render_template(
         "visualization.html",
         graph_html=graph_html,
