@@ -550,35 +550,43 @@ def visualize():
 
     # 2. Heatmap
     heatmap_html = ""
+
     if len(numeric_df.columns) > 1:
         numeric_df = numeric_df.apply(pd.to_numeric, errors="coerce")
         numeric_df = numeric_df.dropna(axis=1, how="all")
 
-        corr_matrix = numeric_df.corr(numeric_only=True)
+        corr_matrix = numeric_df.corr().fillna(0)
 
-        print(corr_matrix)
-    heatmap = go.Figure(
-       data=go.Heatmap(
-        z=corr_matrix.values,
-        x=corr_matrix.columns,
-        y=corr_matrix.index,
-        colorscale="Plasma",
-        zmin=-1,
-        zmax=1
-       )
-    )
+        # Convert to plain lists so Plotly Heatmap renders cells correctly
+        col_labels = corr_matrix.columns.tolist()
+        idx_labels = corr_matrix.index.tolist()
 
-    heatmap.update_layout(
-    title="Correlation Heatmap",
-    height=500,
-    paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="rgba(0,0,0,0)"
-    )
+        heatmap = go.Figure(
+            data=go.Heatmap(
+                z=corr_matrix.values.tolist(),
+                x=col_labels,
+                y=idx_labels,
+                colorscale="Plasma",
+                zmin=-1,
+                zmax=1,
+                text=corr_matrix.round(2).values.tolist(),
+                texttemplate="%{text}"
+            )
+        )
 
-    heatmap_html = heatmap.to_html(
-    full_html=False,
-    include_plotlyjs=False
-    )
+        heatmap.update_layout(
+            title="Correlation Heatmap",
+            height=500,
+            xaxis=dict(side="bottom"),
+            yaxis=dict(autorange="reversed"),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)"
+        )
+
+        heatmap_html = heatmap.to_html(
+            full_html=False,
+            include_plotlyjs=False
+        )
 
     # 3. PCA Dimensionality Reduction
     pca_plot_html = ""

@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
 {% block title %}AEROFUSION AI - Telemetry Intelligence Dashboard{% endblock %}
-
 {% block extra_css %}
 <style>
     /* Spacing and visual adjustments */
@@ -9,66 +7,53 @@
         font-size: 2.2rem;
         font-weight: 700;
     }
-
     .metric-card {
         border-left: 5px solid #6c757d;
         transition: all 0.2s ease;
     }
-
     .metric-card:hover {
         transform: translateY(-3px);
         box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1) !important;
     }
-
     .metric-primary {
         border-left-color: #0d6efd;
     }
-
     .metric-success {
         border-left-color: #198754;
     }
-
     .metric-warning {
         border-left-color: #ffc107;
     }
-
     .metric-danger {
         border-left-color: #dc3545;
     }
-
     /* Sidebar sticky navigation */
     .sticky-nav-panel {
         position: sticky;
         top: 24px;
         z-index: 100;
     }
-
     .list-group-item-action {
         transition: all 0.15s ease-in-out;
         font-weight: 500;
     }
-
     .list-group-item-action.active {
         background-color: #0f2b46 !important;
         border-color: #0f2b46 !important;
     }
-
     /* Scrollable table containers */
     .scrollable-table {
         max-height: 400px;
         overflow-y: auto;
     }
-
     /* Simulation UI */
     #sim-panel {
         display: none;
     }
-
     .sim-kpi-val {
         font-size: 1.8rem;
         font-weight: 700;
     }
-
     /* Live alerts log styling */
     .alerts-console {
         background-color: #121212;
@@ -81,26 +66,21 @@
         height: 140px;
         overflow-y: auto;
     }
-
     @keyframes pulse {
         0% {
             opacity: 1;
         }
-
         50% {
             opacity: 0.35;
         }
-
         100% {
             opacity: 1;
         }
     }
-
     #sim-live-badge {
         animation: pulse 1.4s infinite;
         display: none;
     }
-
     /* Target theme variables specifically for tables and lists */
     [data-theme="dark"] .metric-card,
     [data-theme="dark"] .card.bg-light,
@@ -108,26 +88,21 @@
         background-color: var(--card-bg) !important;
         color: var(--text-color);
     }
-
     [data-theme="dark"] .list-group-item-action:not(.active) {
         background-color: var(--card-bg);
         color: var(--text-color);
         border-color: var(--card-border);
     }
-
     [data-theme="dark"] .list-group-item-action:not(.active):hover {
         background-color: var(--card-header-bg);
     }
-
     /* Smooth scrolling anchors */
     html {
         scroll-behavior: smooth;
     }
 </style>
 {% endblock %}
-
 {% block content %}
-
 <!-- Dashboard Header -->
 <div class="row mb-3">
     <div class="col-12">
@@ -137,7 +112,6 @@
         </div>
     </div>
 </div>
-
 <div class="row">
     <!-- PART 6: STICKY NAVIGATION SIDEBAR -->
     <div class="col-lg-3 col-xxl-2 mb-4 d-none d-lg-block">
@@ -160,10 +134,8 @@
             </div>
         </div>
     </div>
-
     <!-- MAIN DASHBOARD CONTENT -->
     <div class="col-lg-9 col-xxl-10">
-
         <!-- PART 4: DATASET PROFILE SECTION -->
         <section id="overview" class="mb-4">
             <div class="card shadow-sm">
@@ -207,7 +179,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ROW 1: STATIC KPI CARDS (Always show overall summaries) -->
         <section id="kpis" class="mb-4">
             <div class="row text-center">
@@ -251,7 +222,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ROW 2: DYNAMIC HEALTH SCORE & AI INSIGHTS -->
         <section id="diagnostics" class="mb-4">
             <div class="row">
@@ -274,13 +244,11 @@
                                 <span class="text-danger">{{ health_score }} / 100</span>
                                 {% endif %}
                             </h2>
-
                             <div class="progress mb-4" style="height: 15px; border-radius: 10px;">
                                 <div id="live-health-bar"
                                     class="progress-bar {% if system_status == 'Excellent' %}bg-success{% elif system_status == 'Healthy' %}bg-info{% elif system_status == 'Warning' %}bg-warning{% else %}bg-danger{% endif %} progress-bar-striped progress-bar-animated"
                                     role="progressbar" style="width: {{ health_score }}%;"></div>
                             </div>
-
                             <div id="live-health-alert"
                                 class="alert {% if system_status == 'Excellent' %}alert-success{% elif system_status == 'Healthy' %}alert-info{% elif system_status == 'Warning' %}alert-warning text-dark{% else %}alert-danger{% endif %} py-2 mb-0 fw-semibold fs-5">
                                 {% if system_status == "Excellent" %}
@@ -296,7 +264,6 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- AI Insights Cards list -->
                 <div class="col-md-7 mb-3">
                     <div class="card h-100 shadow-sm">
@@ -317,7 +284,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ROW 3: PLOTS & CORRELATION MATRIX -->
         <section id="charts" class="mb-4">
             <div class="row">
@@ -339,7 +305,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="col-md-5 mb-3">
                     <div class="card shadow-sm h-100">
                         <div class="card-header bg-light">
@@ -362,7 +327,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ROW 4: PCA & OUTLIER TIMELINE -->
         <section id="pca" class="mb-4">
             <div class="row">
@@ -408,7 +372,6 @@
                         </div>
                     </div>
                 </div>
-
                 <!-- Isolation Forest Outliers timeline -->
                 <div class="col-md-6 mb-3" id="outliers">
                     <div class="card shadow-sm h-100">
@@ -469,7 +432,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ROW 5: STATISTICAL SUMMARY -->
         <section id="statistics" class="mb-4">
             <div class="card shadow-sm">
@@ -520,7 +482,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ROW 6: CORRELATIONS & ENGINEERING METRICS -->
         <section id="parameters" class="mb-4">
             <div class="row">
@@ -569,7 +530,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="col-md-6 mb-3" id="engineering-params">
                     <div class="card shadow-sm h-100">
                         <div class="card-header bg-light">
@@ -592,7 +552,6 @@
                                     {% endfor %}
                                 </tbody>
                             </table>
-
                             <h6 class="mt-4 border-bottom pb-2">Strong Relationships Summary</h6>
                             <div class="p-3 bg-light rounded" style="max-height: 150px; overflow-y: auto;">
                                 {% if strong_relations %}
@@ -610,7 +569,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ROW 7: GPS FLIGHT PATH MAP (PART 3) -->
         <section id="gps" class="mb-4">
             <div class="row">
@@ -639,7 +597,6 @@
                 </div>
             </div>
         </section>
-
         <!-- ROW 8: LIVE TELEMETRY SIMULATION (PART 2) -->
         <section id="simulation" class="mb-4">
             <div class="row">
@@ -663,13 +620,11 @@
                                 </button>
                             </div>
                         </div>
-
                         <div class="card-body">
                             <p class="text-muted small mb-3">
                                 Replays flight telemetry row-by-row at 300 ms intervals.
                                 Current values and the live graph update simultaneously; top-level cards remain static.
                             </p>
-
                             <!-- Live simulation KPI cards -->
                             <div id="sim-panel">
                                 <div class="row text-center mb-3">
@@ -708,7 +663,6 @@
                                         </div>
                                     </div>
                                 </div>
-
                                 <div class="row">
                                     <!-- Live dynamic graph -->
                                     <div class="col-md-8 mb-3">
@@ -729,7 +683,6 @@
                 </div>
             </div>
         </section>
-
         <!-- FOOTER ACTIONS & REPORT EXPORT -->
         <section id="report" class="mb-4">
             <div class="row text-center">
@@ -749,13 +702,9 @@
                 </div>
             </div>
         </section>
-
     </div>
 </div>
-
 {% endblock %}
-
-
 {% block extra_js %}
 <script>
     // ====================================================================
@@ -766,24 +715,24 @@
         const bgColor = isDark ? "#1e1e2e" : "#ffffff";
         const fontColor = isDark ? "#e0e0e0" : "#212529";
         const gridColor = isDark ? "#2e2e44" : "#e0e0e0";
-
         const update = {
             paper_bgcolor: bgColor,
             plot_bgcolor: bgColor,
             font: { color: fontColor },
-            xaxis: { gridcolor: gridColor, zerolinecolor: gridColor, color: fontColor },
-            yaxis: { gridcolor: gridColor, zerolinecolor: gridColor, color: fontColor }
+            "xaxis.gridcolor": gridColor,
+            "xaxis.zerolinecolor": gridColor,
+            "xaxis.color": fontColor,
+            "yaxis.gridcolor": gridColor,
+            "yaxis.zerolinecolor": gridColor,
+            "yaxis.color": fontColor
         };
-
         document.querySelectorAll(".plotly-graph-div").forEach(function (el) {
             Plotly.relayout(el, update);
         });
     }
-
     document.addEventListener("DOMContentLoaded", function () {
         const saved = localStorage.getItem("theme") || "light";
         applyPlotlyTheme(saved);
-
         const toggleBtn = document.getElementById("themeToggleBtn");
         if (toggleBtn) {
             toggleBtn.addEventListener("click", function () {
@@ -791,83 +740,62 @@
                 applyPlotlyTheme(current);
             });
         }
-
         // Initialize Bootstrap Scrollspy on the body targeting sidebar nav
         const bodySpy = new bootstrap.ScrollSpy(document.body, {
             target: '#dashboardNav',
             offset: 90
         });
     });
-
-
     // ====================================================================
     // LIVE TELEMETRY SIMULATION (PART 2)
     // ====================================================================
-    const simData = {{ telemetry_json | tojson }};
-
+    const simData = {{ telemetry_json | safe }};
     let simIndex = 0;
     let simTimer = null;
     let graphReady = false;
-
     // Cache final values for health score calculation
     const finalHealthScore = parseInt("{{ health_score }}") || 100;
     const finalSystemStatus = "{{ system_status }}";
     const finalAnomalyCount = parseInt("{{ anomaly_count }}") || 0;
-
     // Retrieve column mappings
     function findColumn(row, candidates) {
-
         const keys = Object.keys(row);
-
         for (const candidate of candidates) {
-
             const found = keys.find(k => {
-
                 const cleaned = k
                     .toLowerCase()
                     .replace(/[^a-z0-9]/g, "");
-
                 const target = candidate
                     .toLowerCase()
                     .replace(/[^a-z0-9]/g, "");
-
                 return cleaned.includes(target);
-
             });
-
             if (found) return found;
         }
-
         return null;
     }
-
     function startSimulation() {
         if (!simData || simData.length === 0) {
             alert("No telemetry data available for simulation.");
             return;
         }
-
         document.getElementById("sim-panel").style.display = "block";
         document.getElementById("sim-live-badge").style.display = "inline-block";
         document.getElementById("btnStart").disabled = true;
         document.getElementById("btnPause").disabled = false;
-
         const consoleBox = document.getElementById("simAlertsConsole");
         if (simIndex === 0) {
             consoleBox.innerHTML = '<div class="text-success">[Info] Starting real-time simulation...</div>';
             addAlertLog("Takeoff initiated. System diagnostics online.", 0);
         }
-
         if (!graphReady) {
             initLiveGraph();
             graphReady = true;
         }
-
         if (!simTimer) {
             simTimer = setInterval(simulationTick, 300);
         }
     }
-
     function pauseSimulation() {
         if (simTimer) {
             clearInterval(simTimer);
@@ -878,7 +806,6 @@
         document.getElementById("btnPause").disabled = true;
         addAlertLog("Simulation paused.", null);
     }
-
     function resetSimulation() {
         pauseSimulation();
         simIndex = 0;
@@ -886,11 +813,9 @@
         graphReady = true;
         startSimulation();
     }
-
     function addAlertLog(msg, timeVal) {
         const consoleBox = document.getElementById("simAlertsConsole");
         const timeStr = timeVal !== null ? `[T+${parseFloat(timeVal).toFixed(1)}s]` : "[Log]";
-
         let colorClass = "text-success";
         if (msg.includes("outlier") || msg.includes("Anomaly") || msg.includes("spike")) {
             colorClass = "text-danger fw-bold";
@@ -899,11 +824,9 @@
         } else if (msg.includes("paused")) {
             colorClass = "text-secondary";
         }
-
         consoleBox.innerHTML += `<div class="${colorClass}">${timeStr} ${msg}</div>`;
         consoleBox.scrollTop = consoleBox.scrollHeight;
     }
-
     function simulationTick() {
         if (simIndex >= simData.length) {
             pauseSimulation();
@@ -911,9 +834,7 @@
             addAlertLog("Simulation playback completed.", null);
             return;
         }
-
         const row = simData[simIndex];
-
         // Column Auto-detection variations
         const altCol = findColumn(row, ["altitude", "alt", "height", "altitude_m"]);
         const velCol = findColumn(row, ["velocity", "vel", "speed", "velocity_ms"]);
@@ -921,18 +842,15 @@
         const timeCol = findColumn(row, ["time", "timestamp", "sec", "seconds"]);
         const latCol = findColumn(row, ["latitude", "lat"]);
         const lonCol = findColumn(row, ["longitude", "lon", "lng"]);
-
         const currentAlt = altCol ? parseFloat(row[altCol]) : null;
         const currentVel = velCol ? parseFloat(row[velCol]) : null;
         const currentAcc = accCol ? parseFloat(row[accCol]) : null;
         const currentTime = timeCol ? parseFloat(row[timeCol]) : simIndex;
-
         // Update Sim KPI panel values
         document.getElementById("sim-row-num").textContent = simIndex + 1;
         document.getElementById("sim-alt-live").textContent = currentAlt !== null ? currentAlt.toFixed(2) + " m" : "N/A";
         document.getElementById("sim-vel-live").textContent = currentVel !== null ? currentVel.toFixed(2) + " m/s" : "N/A";
         document.getElementById("sim-acc-live").textContent = currentAcc !== null ? currentAcc.toFixed(2) + " m/s²" : "N/A";
-
         // Count anomalies up to this index
         let anomaliesEncountered = 0;
         for (let i = 0; i <= simIndex; i++) {
@@ -940,19 +858,16 @@
                 anomaliesEncountered++;
             }
         }
-
         // Calculate dynamic running health score (PART 2)
         let runningHealth = 100;
         if (finalHealthScore < 100 && finalAnomalyCount > 0) {
             const ratio = Math.min(1.0, anomaliesEncountered / finalAnomalyCount);
             runningHealth = 100 - Math.round(ratio * (100 - finalHealthScore));
         }
-
         // Update Health Score elements dynamically
         const healthValEl = document.getElementById("live-health-val");
         const healthBarEl = document.getElementById("live-health-bar");
         const healthAlertEl = document.getElementById("live-health-alert");
-
         if (healthValEl) {
             let colorClass = "text-success";
             let statusText = "🟢 EXCELLENT STATUS";
@@ -967,7 +882,6 @@
                 statusText = "🔵 HEALTHY STATUS";
             }
             healthValEl.innerHTML = `<span class="${colorClass}">${runningHealth} / 100</span>`;
-
             if (healthBarEl) {
                 healthBarEl.style.width = `${runningHealth}%`;
                 healthBarEl.className = `progress-bar bg-${colorClass.replace("text-", "")} progress-bar-striped progress-bar-animated`;
@@ -977,7 +891,6 @@
                 healthAlertEl.className = `alert alert-${colorClass.replace("text-", "") === "info" ? "info" : (colorClass.replace("text-", "") === "success" ? "success" : (colorClass.replace("text-", "") === "warning" ? "warning text-dark" : "danger"))} py-2 mb-0 fw-semibold fs-5`;
             }
         }
-
         // Animated GPS position updates (PART 3)
         if (latCol && lonCol) {
             const currentLat = parseFloat(row[latCol]);
@@ -991,38 +904,30 @@
                 }, [4]); // Restyle trace index 4 (Current Position marker)
             }
         }
-
         // Log events chronologically to alert console
         if (simIndex % 10 === 0 && currentAlt !== null) {
             addAlertLog(`Telemetry check: altitude at ${currentAlt.toFixed(1)}m.`, currentTime);
         }
-
         if (row["Anomaly"] === -1) {
             addAlertLog(`Outlier detected: anomalous parameters flagged at record #${simIndex}!`, currentTime);
         }
-
         // Extend Plotly trace smoothly
         const xVal = timeCol ? row[timeCol] : simIndex;
         const yVal = altCol ? row[altCol] : (velCol ? row[velCol] : 0);
         Plotly.extendTraces("sim-live-graph", { x: [[xVal]], y: [[yVal]] }, [0]);
-
         simIndex++;
     }
-
     function initLiveGraph() {
         const firstRow = simData[0];
         const altCol = findColumn(firstRow, ["altitude", "alt", "height", "altitude_m"]);
         const velCol = findColumn(firstRow, ["velocity", "vel", "speed", "velocity_ms"]);
         const timeCol = findColumn(firstRow, ["time", "timestamp", "sec", "seconds"]);
-
         const xLabel = timeCol || "Record ID";
         const yLabel = altCol || (velCol || "Value");
-
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
         const bgColor = isDark ? "#1e1e2e" : "#ffffff";
         const fontColor = isDark ? "#e0e0e0" : "#212529";
         const gridColor = isDark ? "#2e2e44" : "#e0e0e0";
-
         const trace = {
             x: [], y: [],
             mode: "lines+markers",
@@ -1031,7 +936,6 @@
             line: { color: "#0d6efd", width: 2 },
             marker: { size: 5 }
         };
-
         const layout = {
             title: { text: `Real-time Telemetry: ${yLabel} vs ${xLabel}`, font: { color: fontColor } },
             xaxis: { title: xLabel, color: fontColor, gridcolor: gridColor },
@@ -1042,7 +946,6 @@
             plot_bgcolor: bgColor,
             font: { color: fontColor }
         };
-
         Plotly.newPlot("sim-live-graph", [trace], layout, { responsive: true });
     }
 </script>
