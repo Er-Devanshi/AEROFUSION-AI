@@ -60,6 +60,7 @@
             </div>
             <div class="card-body p-4">
                 <form action="/relationships" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="filename" value="{{ filename }}">
                     <div class="row">
                         <!-- X Axis Columns selector -->

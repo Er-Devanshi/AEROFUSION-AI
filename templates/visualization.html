@@ -1,60 +1,31 @@
 {% extends "base.html" %}
 {% block title %}AEROFUSION AI - Telemetry Intelligence Dashboard{% endblock %}
+
 {% block extra_css %}
 <style>
-    /* Spacing and visual adjustments */
-    .kpi-value {
-        font-size: 2.2rem;
-        font-weight: 700;
-    }
+    .kpi-value { font-size: 2.2rem; font-weight: 700; }
     .metric-card {
         border-left: 5px solid #6c757d;
         transition: all 0.2s ease;
     }
-    .metric-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1) !important;
-    }
-    .metric-primary {
-        border-left-color: #0d6efd;
-    }
-    .metric-success {
-        border-left-color: #198754;
-    }
-    .metric-warning {
-        border-left-color: #ffc107;
-    }
-    .metric-danger {
-        border-left-color: #dc3545;
-    }
-    /* Sidebar sticky navigation */
-    .sticky-nav-panel {
-        position: sticky;
-        top: 24px;
-        z-index: 100;
-    }
-    .list-group-item-action {
-        transition: all 0.15s ease-in-out;
-        font-weight: 500;
-    }
+    .metric-card:hover { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(0,0,0,.1) !important; }
+    .metric-primary  { border-left-color: #0d6efd; }
+    .metric-success  { border-left-color: #198754; }
+    .metric-warning  { border-left-color: #ffc107; }
+    .metric-danger   { border-left-color: #dc3545; }
+    .metric-info     { border-left-color: #0dcaf0; }
+
+    .sticky-nav-panel { position: sticky; top: 24px; z-index: 100; }
+    .list-group-item-action { transition: all 0.15s ease-in-out; font-weight: 500; }
     .list-group-item-action.active {
         background-color: #0f2b46 !important;
         border-color: #0f2b46 !important;
     }
-    /* Scrollable table containers */
-    .scrollable-table {
-        max-height: 400px;
-        overflow-y: auto;
-    }
-    /* Simulation UI */
-    #sim-panel {
-        display: none;
-    }
-    .sim-kpi-val {
-        font-size: 1.8rem;
-        font-weight: 700;
-    }
-    /* Live alerts log styling */
+    .scrollable-table { max-height: 400px; overflow-y: auto; }
+
+    /* Simulation */
+    #sim-panel { display: none; }
+    .sim-kpi-val { font-size: 1.8rem; font-weight: 700; }
     .alerts-console {
         background-color: #121212;
         color: #00ff66;
@@ -66,22 +37,17 @@
         height: 140px;
         overflow-y: auto;
     }
-    @keyframes pulse {
-        0% {
-            opacity: 1;
-        }
-        50% {
-            opacity: 0.35;
-        }
-        100% {
-            opacity: 1;
-        }
-    }
-    #sim-live-badge {
-        animation: pulse 1.4s infinite;
-        display: none;
-    }
-    /* Target theme variables specifically for tables and lists */
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.35; } }
+    #sim-live-badge { animation: pulse 1.4s infinite; display: none; }
+
+    /* Phase badge colours */
+    .phase-Takeoff  { background-color: #198754; color: #fff; }
+    .phase-Cruise   { background-color: #0d6efd; color: #fff; }
+    .phase-Descent  { background-color: #ffc107; color: #212529; }
+    .phase-Anomaly  { background-color: #dc3545; color: #fff; }
+    .phase-Unknown  { background-color: #6c757d; color: #fff; }
+
+    /* Dark-mode overrides */
     [data-theme="dark"] .metric-card,
     [data-theme="dark"] .card.bg-light,
     [data-theme="dark"] #sim-panel .card {
@@ -96,14 +62,12 @@
     [data-theme="dark"] .list-group-item-action:not(.active):hover {
         background-color: var(--card-header-bg);
     }
-    /* Smooth scrolling anchors */
-    html {
-        scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 </style>
 {% endblock %}
+
 {% block content %}
-<!-- Dashboard Header -->
+<!-- ── Dashboard Header ─────────────────────────────────────────────────── -->
 <div class="row mb-3">
     <div class="col-12">
         <div class="p-4 bg-dark text-white rounded shadow-sm text-center">
@@ -112,31 +76,36 @@
         </div>
     </div>
 </div>
+
 <div class="row">
-    <!-- PART 6: STICKY NAVIGATION SIDEBAR -->
+    <!-- ── Sticky Sidebar Navigation ──────────────────────────────────────── -->
     <div class="col-lg-3 col-xxl-2 mb-4 d-none d-lg-block">
         <div class="card shadow-sm sticky-nav-panel">
             <div class="card-header bg-dark text-white py-2 text-center">
-                <small class="fw-bold tracking-wider">DASHBOARD NAVIGATION</small>
+                <small class="fw-bold">DASHBOARD NAVIGATION</small>
             </div>
             <div class="list-group list-group-flush small" id="dashboardNav">
-                <a href="#overview" class="list-group-item list-group-item-action py-2">📋 Dataset Profile</a>
-                <a href="#kpis" class="list-group-item list-group-item-action py-2">📊 KPI Summaries</a>
+                <a href="#overview"    class="list-group-item list-group-item-action py-2">📋 Dataset Profile</a>
+                <a href="#kpis"        class="list-group-item list-group-item-action py-2">📊 KPI Summaries</a>
                 <a href="#diagnostics" class="list-group-item list-group-item-action py-2">🛡️ Health Diagnostics</a>
-                <a href="#charts" class="list-group-item list-group-item-action py-2">📈 Relationship Charts</a>
-                <a href="#pca" class="list-group-item list-group-item-action py-2">🧠 PCA Analytics</a>
-                <a href="#outliers" class="list-group-item list-group-item-action py-2">🚨 Outlier Timeline</a>
-                <a href="#statistics" class="list-group-item list-group-item-action py-2">📋 Parameter Summary</a>
-                <a href="#parameters" class="list-group-item list-group-item-action py-2">⚙️ Flight Metrics</a>
-                <a href="#gps" class="list-group-item list-group-item-action py-2">🗺️ GPS Flight Path</a>
-                <a href="#simulation" class="list-group-item list-group-item-action py-2">🎮 Live Simulation</a>
-                <a href="#report" class="list-group-item list-group-item-action py-2">📄 Export Report</a>
+                <a href="#phases"      class="list-group-item list-group-item-action py-2">🛫 Flight Phases</a>
+                <a href="#charts"      class="list-group-item list-group-item-action py-2">📈 Relationship Charts</a>
+                <a href="#pca"         class="list-group-item list-group-item-action py-2">🧠 PCA Analytics</a>
+                <a href="#outliers"    class="list-group-item list-group-item-action py-2">🚨 Outlier Timeline</a>
+                <a href="#statistics"  class="list-group-item list-group-item-action py-2">📋 Parameter Stats</a>
+                <a href="#parameters"  class="list-group-item list-group-item-action py-2">⚙️ Flight Metrics</a>
+                <a href="#gps"         class="list-group-item list-group-item-action py-2">🗺️ GPS 2D Path</a>
+                <a href="#gps3d"       class="list-group-item list-group-item-action py-2">🌐 GPS 3D Path</a>
+                <a href="#simulation"  class="list-group-item list-group-item-action py-2">🎮 Live Simulation</a>
+                <a href="#report"      class="list-group-item list-group-item-action py-2">📄 Export</a>
             </div>
         </div>
     </div>
-    <!-- MAIN DASHBOARD CONTENT -->
+
+    <!-- ── Main Dashboard Content ─────────────────────────────────────────── -->
     <div class="col-lg-9 col-xxl-10">
-        <!-- PART 4: DATASET PROFILE SECTION -->
+
+        <!-- SECTION: Dataset Profile -->
         <section id="overview" class="mb-4">
             <div class="card shadow-sm">
                 <div class="card-header bg-light">
@@ -145,30 +114,30 @@
                 <div class="card-body py-3 px-4">
                     <div class="row align-items-center text-center text-md-start">
                         <div class="col-md-4 mb-2 mb-md-0 border-end">
-                            <h6 class="text-muted text-uppercase small mb-1">Source file name</h6>
-                            <h5 class="fw-bold text-truncate mb-0" title="{{ summary_info.filename }}">📁 {{
-                                summary_info.filename }}</h5>
+                            <h6 class="text-muted text-uppercase small mb-1">Source file</h6>
+                            <h5 class="fw-bold text-truncate mb-0" title="{{ summary_info.filename }}">
+                                📁 {{ summary_info.filename }}
+                            </h5>
                             <span class="text-muted small d-block mt-1">Uploaded: {{ summary_info.upload_time }}</span>
                             <span class="text-muted small d-block">Size: {{ summary_info.file_size }}</span>
                         </div>
-                        <div class="col-md-8 ms-auto">
+                        <div class="col-md-8">
                             <div class="row g-2 text-center">
                                 <div class="col-6 col-md-3">
                                     <small class="text-muted d-block">Rows</small>
-                                    <strong class="fs-5 text-dark">{{ summary_info.num_rows }}</strong>
+                                    <strong class="fs-5">{{ summary_info.num_rows }}</strong>
                                 </div>
                                 <div class="col-6 col-md-3">
                                     <small class="text-muted d-block">Features</small>
-                                    <strong class="fs-5 text-dark">{{ summary_info.num_features }}</strong>
+                                    <strong class="fs-5">{{ summary_info.num_features }}</strong>
                                 </div>
                                 <div class="col-6 col-md-3">
                                     <small class="text-muted d-block">Delimiter</small>
-                                    <div><span class="badge bg-secondary px-2 py-1 fs-7">{{ summary_info.delimiter_name
-                                            }}</span></div>
+                                    <span class="badge bg-secondary px-2 py-1">{{ summary_info.delimiter_name }}</span>
                                 </div>
                                 <div class="col-6 col-md-3">
-                                    <small class="text-muted d-block">Types (N / T)</small>
-                                    <strong class="fs-5 text-dark">
+                                    <small class="text-muted d-block">Types (N/T)</small>
+                                    <strong class="fs-5">
                                         <span class="text-primary">{{ summary_info.num_numeric }}</span> /
                                         <span class="text-success">{{ summary_info.num_text }}</span>
                                     </strong>
@@ -179,7 +148,8 @@
                 </div>
             </div>
         </section>
-        <!-- ROW 1: STATIC KPI CARDS (Always show overall summaries) -->
+
+        <!-- SECTION: KPI Cards -->
         <section id="kpis" class="mb-4">
             <div class="row text-center">
                 <div class="col-md-3 col-sm-6 mb-3">
@@ -195,7 +165,7 @@
                         <div class="card-body">
                             <span class="text-muted text-uppercase fw-semibold small">Max Altitude</span>
                             <div class="kpi-value text-success mt-2">
-                                {{ kpi_data.max_altitude }} <span class="fs-6">m</span>
+                                {{ kpi_data.max_altitude }}<span class="fs-6"> m</span>
                             </div>
                         </div>
                     </div>
@@ -205,7 +175,7 @@
                         <div class="card-body">
                             <span class="text-muted text-uppercase fw-semibold small">Max Velocity</span>
                             <div class="kpi-value text-warning mt-2">
-                                {{ kpi_data.max_velocity }} <span class="fs-6">m/s</span>
+                                {{ kpi_data.max_velocity }}<span class="fs-6"> m/s</span>
                             </div>
                         </div>
                     </div>
@@ -213,64 +183,50 @@
                 <div class="col-md-3 col-sm-6 mb-3">
                     <div class="card h-100 shadow-sm metric-card metric-danger">
                         <div class="card-body">
-                            <span class="text-muted text-uppercase fw-semibold small">Max Acceleration</span>
-                            <div class="kpi-value text-danger mt-2">
-                                {{ kpi_data.max_acceleration }} <span class="fs-6">m/s²</span>
-                            </div>
+                            <span class="text-muted text-uppercase fw-semibold small">Anomalies Flagged</span>
+                            <div class="kpi-value text-danger mt-2">{{ kpi_data.anomalies }}</div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
-        <!-- ROW 2: DYNAMIC HEALTH SCORE & AI INSIGHTS -->
+
+        <!-- SECTION: Health & AI Insights -->
         <section id="diagnostics" class="mb-4">
             <div class="row">
-                <!-- Health Score Diagnostics display -->
                 <div class="col-md-5 mb-3">
                     <div class="card h-100 shadow-sm">
                         <div class="card-header bg-light">
-                            <h5 class="mb-0">🛡️ Diagnostics &amp; Flight Health Score</h5>
+                            <h5 class="mb-0">🛡️ Flight Health Score</h5>
                         </div>
                         <div class="card-body text-center d-flex flex-column justify-content-center">
-                            <!-- Large health score index -->
                             <h2 class="display-3 fw-bold mb-2" id="live-health-val">
-                                {% if system_status == "Excellent" %}
-                                <span class="text-success">{{ health_score }} / 100</span>
-                                {% elif system_status == "Healthy" %}
-                                <span class="text-info">{{ health_score }} / 100</span>
-                                {% elif system_status == "Warning" %}
-                                <span class="text-warning">{{ health_score }} / 100</span>
-                                {% else %}
-                                <span class="text-danger">{{ health_score }} / 100</span>
-                                {% endif %}
+                                {% if system_status == "Excellent" %}<span class="text-success">{{ health_score }} / 100</span>
+                                {% elif system_status == "Healthy" %}<span class="text-info">{{ health_score }} / 100</span>
+                                {% elif system_status == "Warning" %}<span class="text-warning">{{ health_score }} / 100</span>
+                                {% else %}<span class="text-danger">{{ health_score }} / 100</span>{% endif %}
                             </h2>
-                            <div class="progress mb-4" style="height: 15px; border-radius: 10px;">
+                            <div class="progress mb-4" style="height:15px;border-radius:10px;">
                                 <div id="live-health-bar"
-                                    class="progress-bar {% if system_status == 'Excellent' %}bg-success{% elif system_status == 'Healthy' %}bg-info{% elif system_status == 'Warning' %}bg-warning{% else %}bg-danger{% endif %} progress-bar-striped progress-bar-animated"
-                                    role="progressbar" style="width: {{ health_score }}%;"></div>
+                                     class="progress-bar {% if system_status == 'Excellent' %}bg-success{% elif system_status == 'Healthy' %}bg-info{% elif system_status == 'Warning' %}bg-warning{% else %}bg-danger{% endif %} progress-bar-striped progress-bar-animated"
+                                     role="progressbar" style="width:{{ health_score }}%;"></div>
                             </div>
                             <div id="live-health-alert"
-                                class="alert {% if system_status == 'Excellent' %}alert-success{% elif system_status == 'Healthy' %}alert-info{% elif system_status == 'Warning' %}alert-warning text-dark{% else %}alert-danger{% endif %} py-2 mb-0 fw-semibold fs-5">
-                                {% if system_status == "Excellent" %}
-                                🟢 EXCELLENT STATUS
-                                {% elif system_status == "Healthy" %}
-                                🔵 HEALTHY STATUS
-                                {% elif system_status == "Warning" %}
-                                🟡 FLIGHT WARNING
-                                {% else %}
-                                🔴 CRITICAL ALERT
-                                {% endif %}
+                                 class="alert {% if system_status == 'Excellent' %}alert-success{% elif system_status == 'Healthy' %}alert-info{% elif system_status == 'Warning' %}alert-warning text-dark{% else %}alert-danger{% endif %} py-2 mb-0 fw-semibold fs-5">
+                                {% if system_status == "Excellent" %}🟢 EXCELLENT STATUS
+                                {% elif system_status == "Healthy" %}🔵 HEALTHY STATUS
+                                {% elif system_status == "Warning" %}🟡 FLIGHT WARNING
+                                {% else %}🔴 CRITICAL ALERT{% endif %}
                             </div>
                         </div>
                     </div>
                 </div>
-                <!-- AI Insights Cards list -->
                 <div class="col-md-7 mb-3">
                     <div class="card h-100 shadow-sm">
                         <div class="card-header bg-light">
                             <h5 class="mb-0">🧠 AI Flight Insights</h5>
                         </div>
-                        <div class="card-body" style="max-height: 250px; overflow-y: auto;" id="insightsContainer">
+                        <div class="card-body" style="max-height:280px;overflow-y:auto;" id="insightsContainer">
                             <ul class="list-group list-group-flush" id="insightsList">
                                 {% for insight in insights %}
                                 <li class="list-group-item d-flex align-items-start border-0 px-0">
@@ -284,7 +240,32 @@
                 </div>
             </div>
         </section>
-        <!-- ROW 3: PLOTS & CORRELATION MATRIX -->
+
+        <!-- SECTION: Flight Phase Analysis -->
+        <section id="phases" class="mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🛫 Flight Phase Analysis</h5>
+                    <div class="d-flex gap-2 flex-wrap">
+                        {% for phase, count in phase_counts.items() %}
+                        <span class="badge phase-{{ phase }} px-2 py-1">{{ phase }}: {{ count }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if phase_chart_html %}
+                    {{ phase_chart_html | safe }}
+                    {% else %}
+                    <div class="alert alert-secondary text-center py-3 mb-0 border-0">
+                        <span class="fs-3 d-block mb-2">🛫</span>
+                        <strong>Flight phase chart requires Altitude and Time columns.</strong>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Relationship Charts + Heatmap -->
         <section id="charts" class="mb-4">
             <div class="row">
                 <div class="col-md-7 mb-3">
@@ -294,12 +275,11 @@
                         </div>
                         <div class="card-body">
                             {% if graph_html %}
-                            <div>{{ graph_html | safe }}</div>
+                            {{ graph_html | safe }}
                             {% else %}
                             <div class="alert alert-secondary text-center py-4 mb-0 border-0">
-                                <span class="fs-2 mb-2 d-block">📉</span>
-                                <h5 class="fw-semibold">Relationship chart not available</h5>
-                                <p class="text-muted mb-0 small">No parameter combinations selected.</p>
+                                <span class="fs-2 d-block mb-2">📉</span>
+                                <h5 class="fw-semibold">No parameter combinations selected.</h5>
                             </div>
                             {% endif %}
                         </div>
@@ -312,14 +292,11 @@
                         </div>
                         <div class="card-body d-flex align-items-center justify-content-center">
                             {% if heatmap_html %}
-                            <div class="w-100 h-100">{{ heatmap_html | safe }}</div>
+                            <div class="w-100">{{ heatmap_html | safe }}</div>
                             {% else %}
                             <div class="text-muted text-center py-4">
                                 <span class="fs-2 d-block mb-2">📊</span>
-                                <strong>No GPS or Correlation Matrix calculated.</strong>
-                                <p class="small text-muted mb-0 mt-1">
-                                    At least two numeric parameters are required to calculate the correlation matrix.
-                                </p>
+                                <strong>At least two numeric columns required.</strong>
                             </div>
                             {% endif %}
                         </div>
@@ -327,14 +304,14 @@
                 </div>
             </div>
         </section>
-        <!-- ROW 4: PCA & OUTLIER TIMELINE -->
+
+        <!-- SECTION: PCA + Outlier Timeline -->
         <section id="pca" class="mb-4">
             <div class="row">
-                <!-- PCA Dimensionality Reduction -->
                 <div class="col-md-6 mb-3">
                     <div class="card shadow-sm h-100">
                         <div class="card-header bg-light">
-                            <h5 class="mb-0">🧠 PCA Dimensionality Reduction (PC1 vs PC2)</h5>
+                            <h5 class="mb-0">🧠 PCA Dimensionality Reduction</h5>
                         </div>
                         <div class="card-body">
                             {% if pca_plot_html and "alert-warning" not in pca_plot_html %}
@@ -364,46 +341,37 @@
                             {% else %}
                             <div class="alert alert-secondary text-center py-5 mb-0 border-0">
                                 <span class="fs-1 d-block mb-3">🧠</span>
-                                <h5 class="fw-semibold">PCA Not Available</h5>
-                                <p class="text-muted mb-0 small">PCA analytics require at least three numeric columns in
-                                    the dataset.</p>
+                                <h5>PCA requires at least 3 numeric columns.</h5>
                             </div>
                             {% endif %}
                         </div>
                     </div>
                 </div>
-                <!-- Isolation Forest Outliers timeline -->
                 <div class="col-md-6 mb-3" id="outliers">
                     <div class="card shadow-sm h-100">
                         <div class="card-header bg-light d-flex justify-content-between align-items-center">
                             <h5 class="mb-0">🚨 Outlier Detection Timeline</h5>
-                            <span class="badge bg-danger fs-6">{{ anomaly_count }} Anomalies Detected</span>
+                            <span class="badge bg-danger fs-6">{{ anomaly_count }} Anomalies</span>
                         </div>
                         <div class="card-body">
                             {% if anomaly_plot_html %}
                             <div class="mb-3">{{ anomaly_plot_html | safe }}</div>
-                            <h6 class="border-bottom pb-2">Top Critical Outliers (Isolation Forest)</h6>
+                            <h6 class="border-bottom pb-2">Top Critical Outliers</h6>
                             {% if critical_events %}
-                            <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
+                            <div class="table-responsive" style="max-height:200px;overflow-y:auto;">
                                 <table class="table table-sm table-striped table-hover small">
                                     <thead class="table-danger">
-                                        <tr>
-                                            <th>ID</th>
-                                            <th>Time</th>
-                                            <th>Altitude</th>
-                                            <th>Velocity</th>
-                                            <th>Severity</th>
-                                        </tr>
+                                        <tr><th>ID</th><th>Time</th><th>Altitude</th><th>Velocity</th><th>Severity</th></tr>
                                     </thead>
                                     <tbody>
-                                        {% for event in critical_events %}
+                                        {% for ev in critical_events %}
                                         <tr>
-                                            <td>#{{ event.record }}</td>
-                                            <td>{{ event.time if event.time is defined else "N/A" }}</td>
-                                            <td>{{ event.altitude if event.altitude is defined else "N/A" }} m</td>
-                                            <td>{{ event.velocity if event.velocity is defined else "N/A" }} m/s</td>
+                                            <td>#{{ ev.record }}</td>
+                                            <td>{{ ev.time if ev.time is defined else "N/A" }}</td>
+                                            <td>{{ ev.altitude if ev.altitude is defined else "N/A" }} m</td>
+                                            <td>{{ ev.velocity if ev.velocity is defined else "N/A" }} m/s</td>
                                             <td>
-                                                {% if event.severity == "High" %}
+                                                {% if ev.severity == "High" %}
                                                 <span class="badge bg-danger">HIGH</span>
                                                 {% else %}
                                                 <span class="badge bg-warning text-dark">MED</span>
@@ -416,15 +384,13 @@
                             </div>
                             {% else %}
                             <div class="alert alert-success text-center py-2 mb-0 small">
-                                🟢 No anomalous records detected in the dataset.
+                                🟢 No anomalous records detected.
                             </div>
                             {% endif %}
                             {% else %}
                             <div class="alert alert-secondary text-center py-5 mb-0 border-0">
                                 <span class="fs-1 d-block mb-3">🚨</span>
-                                <h5 class="fw-semibold">Outlier timeline not calculated</h5>
-                                <p class="text-muted mb-0 small">Outlier analysis requires at least two numeric
-                                    features.</p>
+                                <h5>Outlier analysis requires at least 2 numeric features.</h5>
                             </div>
                             {% endif %}
                         </div>
@@ -432,7 +398,8 @@
                 </div>
             </div>
         </section>
-        <!-- ROW 5: STATISTICAL SUMMARY -->
+
+        <!-- SECTION: Statistics Table -->
         <section id="statistics" class="mb-4">
             <div class="card shadow-sm">
                 <div class="card-header bg-light">
@@ -443,36 +410,22 @@
                         <table class="table table-striped table-hover mb-0 align-middle">
                             <thead class="table-dark">
                                 <tr>
-                                    <th>Parameter</th>
-                                    <th>Min</th>
-                                    <th>Max</th>
-                                    <th>Range</th>
-                                    <th>Mean</th>
-                                    <th>Variance</th>
-                                    <th>Std Dev</th>
-                                    <th>Count</th>
-                                    <th>Status</th>
+                                    <th>Parameter</th><th>Min</th><th>Max</th><th>Range</th>
+                                    <th>Mean</th><th>Variance</th><th>Std Dev</th><th>Count</th><th>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for parameter, values in statistics.items() %}
                                 <tr>
                                     <td class="fw-semibold">{{ parameter }}</td>
-                                    <td>{{ values.min }}</td>
-                                    <td>{{ values.max }}</td>
-                                    <td>{{ values.range }}</td>
-                                    <td>{{ values.mean }}</td>
-                                    <td>{{ values.variance }}</td>
-                                    <td>{{ values.std }}</td>
+                                    <td>{{ values.min }}</td><td>{{ values.max }}</td>
+                                    <td>{{ values.range }}</td><td>{{ values.mean }}</td>
+                                    <td>{{ values.variance }}</td><td>{{ values.std }}</td>
                                     <td>{{ values.count }}</td>
                                     <td>
-                                        {% if values.status == "Healthy" %}
-                                        <span class="badge bg-success">Healthy</span>
-                                        {% elif values.status == "Monitor" %}
-                                        <span class="badge bg-warning text-dark">Monitor</span>
-                                        {% else %}
-                                        <span class="badge bg-danger">Warning</span>
-                                        {% endif %}
+                                        {% if values.status == "Healthy" %}<span class="badge bg-success">Healthy</span>
+                                        {% elif values.status == "Monitor" %}<span class="badge bg-warning text-dark">Monitor</span>
+                                        {% else %}<span class="badge bg-danger">Warning</span>{% endif %}
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -482,7 +435,8 @@
                 </div>
             </div>
         </section>
-        <!-- ROW 6: CORRELATIONS & ENGINEERING METRICS -->
+
+        <!-- SECTION: Correlations + Engineering Metrics -->
         <section id="parameters" class="mb-4">
             <div class="row">
                 <div class="col-md-6 mb-3">
@@ -493,35 +447,21 @@
                         <div class="card-body p-0 scrollable-table">
                             <table class="table table-striped table-sm mb-0">
                                 <thead class="table-light">
-                                    <tr>
-                                        <th>Parameter X</th>
-                                        <th>Parameter Y</th>
-                                        <th>Value</th>
-                                        <th>Strength</th>
-                                    </tr>
+                                    <tr><th>Parameter X</th><th>Parameter Y</th><th>Value</th><th>Strength</th></tr>
                                 </thead>
                                 <tbody>
                                     {% for item in correlations %}
                                     <tr>
-                                        <td>{{ item.x }}</td>
-                                        <td>{{ item.y }}</td>
+                                        <td>{{ item.x }}</td><td>{{ item.y }}</td>
                                         <td>
-                                            {% if item.corr > 0.7 %}
-                                            <span class="text-success fw-bold">{{ item.corr }}</span>
-                                            {% elif item.corr < -0.7 %} <span class="text-danger fw-bold">{{ item.corr
-                                                }}</span>
-                                                {% else %}
-                                                <span class="text-warning fw-bold">{{ item.corr }}</span>
-                                                {% endif %}
+                                            {% if item.corr > 0.7 %}<span class="text-success fw-bold">{{ item.corr }}</span>
+                                            {% elif item.corr < -0.7 %}<span class="text-danger fw-bold">{{ item.corr }}</span>
+                                            {% else %}<span class="text-warning fw-bold">{{ item.corr }}</span>{% endif %}
                                         </td>
                                         <td>
-                                            {% if item.strength == "Strong" %}
-                                            <span class="badge bg-success">Strong</span>
-                                            {% elif item.strength == "Moderate" %}
-                                            <span class="badge bg-warning text-dark">Moderate</span>
-                                            {% else %}
-                                            <span class="badge bg-secondary">Weak</span>
-                                            {% endif %}
+                                            {% if item.strength == "Strong" %}<span class="badge bg-success">Strong</span>
+                                            {% elif item.strength == "Moderate" %}<span class="badge bg-warning text-dark">Moderate</span>
+                                            {% else %}<span class="badge bg-secondary">Weak</span>{% endif %}
                                         </td>
                                     </tr>
                                     {% endfor %}
@@ -530,19 +470,14 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6 mb-3" id="engineering-params">
+                <div class="col-md-6 mb-3">
                     <div class="card shadow-sm h-100">
                         <div class="card-header bg-light">
                             <h5 class="mb-0">⚙️ Engineering Flight Parameters</h5>
                         </div>
                         <div class="card-body">
                             <table class="table table-bordered">
-                                <thead>
-                                    <tr class="table-light">
-                                        <th>Calculated Variable</th>
-                                        <th>Value</th>
-                                    </tr>
-                                </thead>
+                                <thead><tr class="table-light"><th>Metric</th><th>Value</th></tr></thead>
                                 <tbody>
                                     {% for key, value in engineering_metrics.items() %}
                                     <tr>
@@ -552,130 +487,120 @@
                                     {% endfor %}
                                 </tbody>
                             </table>
-                            <h6 class="mt-4 border-bottom pb-2">Strong Relationships Summary</h6>
-                            <div class="p-3 bg-light rounded" style="max-height: 150px; overflow-y: auto;">
-                                {% if strong_relations %}
-                                <ul class="mb-0 ps-3">
-                                    {% for relation in strong_relations %}
-                                    <li class="small mb-1">{{ relation }}</li>
-                                    {% endfor %}
-                                </ul>
-                                {% else %}
-                                <p class="text-muted small mb-0">No strongly correlated variable pairs detected.</p>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <!-- ROW 7: GPS FLIGHT PATH MAP (PART 3) -->
-        <section id="gps" class="mb-4">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">🗺️ GPS Flight Path Trajectory</h5>
-                            <span class="badge bg-info text-dark">OpenStreetMap · 🟢 Start · 🔴 End</span>
-                        </div>
-                        <div class="card-body">
-                            {% if map_html %}
-                            <div id="sim-gps-map">{{ map_html | safe }}</div>
-                            {% else %}
-                            <!-- PART 3: Professional Bootstrap placeholder warning -->
-                            <div class="alert alert-secondary text-center py-4 mb-0 border-0">
-                                <span class="fs-2 mb-2 d-block">📡</span>
-                                <h5 class="fw-semibold">No GPS coordinates detected.</h5>
-                                <p class="text-muted mb-0 small">
-                                    This dataset does not contain <strong>Latitude</strong> and
-                                    <strong>Longitude</strong> parameters.
-                                </p>
-                            </div>
+                            {% if strong_relations %}
+                            <h6 class="mt-3 border-bottom pb-2">Strong Relationships</h6>
+                            <ul class="mb-0 ps-3 small">
+                                {% for rel in strong_relations %}<li class="mb-1">{{ rel }}</li>{% endfor %}
+                            </ul>
                             {% endif %}
                         </div>
                     </div>
                 </div>
             </div>
         </section>
-        <!-- ROW 8: LIVE TELEMETRY SIMULATION (PART 2) -->
+
+        <!-- SECTION: GPS 2D Map -->
+        <section id="gps" class="mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🗺️ GPS Flight Path — 2D Map</h5>
+                    <span class="badge bg-info text-dark">OpenStreetMap · 🟢 Start · 🔴 End</span>
+                </div>
+                <div class="card-body">
+                    {% if map_html %}
+                    <div id="sim-gps-map">{{ map_html | safe }}</div>
+                    {% else %}
+                    <div class="alert alert-secondary text-center py-4 mb-0 border-0">
+                        <span class="fs-2 d-block mb-2">📡</span>
+                        <h5>No GPS coordinates detected.</h5>
+                        <p class="text-muted mb-0 small">Dataset requires <strong>Latitude</strong> and <strong>Longitude</strong> columns.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: GPS 3D Path -->
+        <section id="gps3d" class="mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🌐 GPS Flight Path — 3D View</h5>
+                    <span class="badge bg-secondary">Altitude as Z-axis · Coloured by Phase</span>
+                </div>
+                <div class="card-body">
+                    {% if map3d_html %}
+                    {{ map3d_html | safe }}
+                    {% else %}
+                    <div class="alert alert-secondary text-center py-4 mb-0 border-0">
+                        <span class="fs-2 d-block mb-2">🌐</span>
+                        <h5>3D path requires Latitude, Longitude and Altitude columns.</h5>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Live Simulation -->
         <section id="simulation" class="mb-4">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card shadow-sm border border-primary">
-                        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">
-                                🎮 Live Telemetry Simulation
-                                <span id="sim-live-badge" class="badge bg-danger ms-2">● LIVE</span>
-                            </h5>
-                            <div class="d-flex gap-2">
-                                <button id="btnStart" class="btn btn-success btn-sm px-3" onclick="startSimulation()">
-                                    ▶ Start Simulation
-                                </button>
-                                <button id="btnPause" class="btn btn-warning btn-sm px-3" onclick="pauseSimulation()"
-                                    disabled>
-                                    ⏸ Pause
-                                </button>
-                                <button id="btnReset" class="btn btn-secondary btn-sm px-3" onclick="resetSimulation()">
-                                    🔄 Replay
-                                </button>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <p class="text-muted small mb-3">
-                                Replays flight telemetry row-by-row at 300 ms intervals.
-                                Current values and the live graph update simultaneously; top-level cards remain static.
-                            </p>
-                            <!-- Live simulation KPI cards -->
-                            <div id="sim-panel">
-                                <div class="row text-center mb-3">
-                                    <div class="col-3">
-                                        <div class="card border-0 shadow-sm" style="background-color: var(--card-bg);">
-                                            <div class="card-body py-2">
-                                                <small class="text-muted fw-semibold d-block">Current Record</small>
-                                                <span id="sim-row-num" class="sim-kpi-val"
-                                                    style="color: var(--text-color);">—</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-3">
-                                        <div class="card border-0 shadow-sm" style="background-color: var(--card-bg);">
-                                            <div class="card-body py-2">
-                                                <small class="text-muted fw-semibold d-block">Current Altitude</small>
-                                                <span id="sim-alt-live" class="sim-kpi-val text-success">—</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-3">
-                                        <div class="card border-0 shadow-sm" style="background-color: var(--card-bg);">
-                                            <div class="card-body py-2">
-                                                <small class="text-muted fw-semibold d-block">Current Velocity</small>
-                                                <span id="sim-vel-live" class="sim-kpi-val text-warning">—</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-3">
-                                        <div class="card border-0 shadow-sm" style="background-color: var(--card-bg);">
-                                            <div class="card-body py-2">
-                                                <small class="text-muted fw-semibold d-block">Current
-                                                    Acceleration</small>
-                                                <span id="sim-acc-live" class="sim-kpi-val text-danger">—</span>
-                                            </div>
-                                        </div>
+            <div class="card shadow-sm border border-primary">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        🎮 Live Telemetry Simulation
+                        <span id="sim-live-badge" class="badge bg-danger ms-2">● LIVE</span>
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <button id="btnStart" class="btn btn-success btn-sm px-3" onclick="startSimulation()">▶ Start</button>
+                        <button id="btnPause" class="btn btn-warning btn-sm px-3" onclick="pauseSimulation()" disabled>⏸ Pause</button>
+                        <button id="btnReset" class="btn btn-secondary btn-sm px-3" onclick="resetSimulation()">🔄 Replay</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3" id="sim-status-msg">
+                        Click <strong>Start</strong> to begin playback. Telemetry data loads on demand.
+                    </p>
+                    <div id="sim-panel">
+                        <div class="row text-center mb-3">
+                            <div class="col-3">
+                                <div class="card border-0 shadow-sm" style="background-color:var(--card-bg);">
+                                    <div class="card-body py-2">
+                                        <small class="text-muted fw-semibold d-block">Record</small>
+                                        <span id="sim-row-num" class="sim-kpi-val" style="color:var(--text-color);">—</span>
                                     </div>
                                 </div>
-                                <div class="row">
-                                    <!-- Live dynamic graph -->
-                                    <div class="col-md-8 mb-3">
-                                        <div id="sim-live-graph"></div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card border-0 shadow-sm" style="background-color:var(--card-bg);">
+                                    <div class="card-body py-2">
+                                        <small class="text-muted fw-semibold d-block">Altitude</small>
+                                        <span id="sim-alt-live" class="sim-kpi-val text-success">—</span>
                                     </div>
-                                    <!-- Simulated live event alerts log console -->
-                                    <div class="col-md-4 mb-3">
-                                        <small class="fw-bold text-muted d-block mb-1">📟 Simulated Live Alerts
-                                            Log</small>
-                                        <div class="alerts-console" id="simAlertsConsole">
-                                            <div class="text-secondary">[Ready] Waiting for simulation startup...</div>
-                                        </div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card border-0 shadow-sm" style="background-color:var(--card-bg);">
+                                    <div class="card-body py-2">
+                                        <small class="text-muted fw-semibold d-block">Velocity</small>
+                                        <span id="sim-vel-live" class="sim-kpi-val text-warning">—</span>
                                     </div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="card border-0 shadow-sm" style="background-color:var(--card-bg);">
+                                    <div class="card-body py-2">
+                                        <small class="text-muted fw-semibold d-block">Phase</small>
+                                        <span id="sim-phase-live" class="sim-kpi-val" style="color:var(--text-color);">—</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div id="sim-live-graph"></div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <small class="fw-bold text-muted d-block mb-1">📟 Live Alerts Log</small>
+                                <div class="alerts-console" id="simAlertsConsole">
+                                    <div class="text-secondary">[Ready] Waiting for simulation startup...</div>
                                 </div>
                             </div>
                         </div>
@@ -683,270 +608,286 @@
                 </div>
             </div>
         </section>
-        <!-- FOOTER ACTIONS & REPORT EXPORT -->
+
+        <!-- SECTION: Export -->
         <section id="report" class="mb-4">
-            <div class="row text-center">
-                <div class="col-12 d-flex justify-content-center gap-3 flex-wrap">
-                    <a href="/" class="btn btn-primary px-4 py-3 fs-5 shadow">
-                        📂 Upload Another Telemetry Dataset
-                    </a>
-                    <form action="/download_report" method="POST" class="d-inline" id="pdfReportForm">
-                        <input type="hidden" name="filename" value="{{ filename }}">
-                        {% for relation in relationships %}
-                        <input type="hidden" name="relationships" value="{{ relation }}">
-                        {% endfor %}
-                        <button type="submit" class="btn btn-outline-primary px-4 py-3 fs-5 shadow">
-                            📄 Download PDF Report
-                        </button>
-                    </form>
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">📄 Export & Reports</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 justify-content-center">
+                        <!-- Upload Another -->
+                        <div class="col-md-3 text-center">
+                            <a href="/" class="btn btn-primary w-100 py-3">
+                                📂 Upload New Dataset
+                            </a>
+                        </div>
+                        <!-- PDF Report -->
+                        <div class="col-md-3 text-center">
+                            <form action="/download_report" method="POST" id="pdfReportForm">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="filename" value="{{ filename }}">
+                                <input type="hidden" name="contamination" value="{{ contamination }}">
+                                {% for rel in relationships %}
+                                <input type="hidden" name="relationships" value="{{ rel }}">
+                                {% endfor %}
+                                <button type="submit" class="btn btn-outline-primary w-100 py-3">
+                                    📄 Download PDF Report
+                                </button>
+                            </form>
+                        </div>
+                        <!-- CSV Anomaly Export -->
+                        <div class="col-md-3 text-center">
+                            <form action="/export_anomalies" method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="filename" value="{{ filename }}">
+                                <input type="hidden" name="contamination" value="{{ contamination }}">
+                                <button type="submit" class="btn btn-outline-danger w-100 py-3">
+                                    📊 Export Anomalies CSV
+                                </button>
+                            </form>
+                        </div>
+                        <!-- Re-analyze with different params -->
+                        <div class="col-md-3 text-center">
+                            <a href="/analyze/{{ filename }}" class="btn btn-outline-secondary w-100 py-3">
+                                🔄 Re-analyze Dataset
+                            </a>
+                        </div>
+                    </div>
+                    <p class="text-muted small text-center mt-3 mb-0">
+                        Current anomaly sensitivity: <strong>{{ (contamination * 100) | round(0) | int }}%</strong>
+                        — adjust on the <a href="/analyze/{{ filename }}">configuration page</a>.
+                    </p>
                 </div>
             </div>
         </section>
-    </div>
-</div>
+
+    </div><!-- end col-lg-9 -->
+</div><!-- end row -->
 {% endblock %}
+
 {% block extra_js %}
 <script>
-    // ====================================================================
-    // PLOTLY DARK/LIGHT MODE SYNCHRONISATION
-    // ====================================================================
-    function applyPlotlyTheme(theme) {
-        const isDark = (theme === "dark");
-        const bgColor = isDark ? "#1e1e2e" : "#ffffff";
-        const fontColor = isDark ? "#e0e0e0" : "#212529";
-        const gridColor = isDark ? "#2e2e44" : "#e0e0e0";
-        const update = {
-            paper_bgcolor: bgColor,
-            plot_bgcolor: bgColor,
-            font: { color: fontColor },
-            "xaxis.gridcolor": gridColor,
-            "xaxis.zerolinecolor": gridColor,
-            "xaxis.color": fontColor,
-            "yaxis.gridcolor": gridColor,
-            "yaxis.zerolinecolor": gridColor,
-            "yaxis.color": fontColor
-        };
-        document.querySelectorAll(".plotly-graph-div").forEach(function (el) {
-            Plotly.relayout(el, update);
+// =============================================================================
+// PLOTLY DARK/LIGHT THEME SYNC
+// =============================================================================
+function applyPlotlyTheme(theme) {
+    const isDark    = (theme === "dark");
+    const bgColor   = isDark ? "#1e1e2e" : "#ffffff";
+    const fontColor = isDark ? "#e0e0e0" : "#212529";
+    const gridColor = isDark ? "#2e2e44" : "#e0e0e0";
+    const update = {
+        paper_bgcolor: bgColor, plot_bgcolor: bgColor,
+        font: { color: fontColor },
+        "xaxis.gridcolor": gridColor, "xaxis.zerolinecolor": gridColor, "xaxis.color": fontColor,
+        "yaxis.gridcolor": gridColor, "yaxis.zerolinecolor": gridColor, "yaxis.color": fontColor
+    };
+    document.querySelectorAll(".plotly-graph-div").forEach(el => Plotly.relayout(el, update));
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    applyPlotlyTheme(localStorage.getItem("theme") || "light");
+    const toggleBtn = document.getElementById("themeToggleBtn");
+    if (toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+            const cur = document.documentElement.getAttribute("data-theme") || "light";
+            setTimeout(() => applyPlotlyTheme(cur === "light" ? "dark" : "light"), 50);
         });
     }
-    document.addEventListener("DOMContentLoaded", function () {
-        const saved = localStorage.getItem("theme") || "light";
-        applyPlotlyTheme(saved);
-        const toggleBtn = document.getElementById("themeToggleBtn");
-        if (toggleBtn) {
-            toggleBtn.addEventListener("click", function () {
-                const current = document.documentElement.getAttribute("data-theme") || "light";
-                applyPlotlyTheme(current);
-            });
-        }
-        // Initialize Bootstrap Scrollspy on the body targeting sidebar nav
-        const bodySpy = new bootstrap.ScrollSpy(document.body, {
-            target: '#dashboardNav',
-            offset: 90
-        });
-    });
-    // ====================================================================
-    // LIVE TELEMETRY SIMULATION (PART 2)
-    // ====================================================================
-    const simData = {{ telemetry_json | safe }};
-    let simIndex = 0;
-    let simTimer = null;
-    let graphReady = false;
-    // Cache final values for health score calculation
-    const finalHealthScore = parseInt("{{ health_score }}") || 100;
-    const finalSystemStatus = "{{ system_status }}";
-    const finalAnomalyCount = parseInt("{{ anomaly_count }}") || 0;
-    // Retrieve column mappings
-    function findColumn(row, candidates) {
-        const keys = Object.keys(row);
-        for (const candidate of candidates) {
-            const found = keys.find(k => {
-                const cleaned = k
-                    .toLowerCase()
-                    .replace(/[^a-z0-9]/g, "");
-                const target = candidate
-                    .toLowerCase()
-                    .replace(/[^a-z0-9]/g, "");
-                return cleaned.includes(target);
-            });
-            if (found) return found;
-        }
-        return null;
+    // Bootstrap ScrollSpy
+    new bootstrap.ScrollSpy(document.body, { target: "#dashboardNav", offset: 90 });
+});
+
+// =============================================================================
+// LIVE TELEMETRY SIMULATION — data fetched from API (no giant inline JSON)
+// =============================================================================
+const FILENAME      = "{{ filename }}";
+const finalHealth   = parseInt("{{ health_score }}") || 100;
+const finalAnomalies = parseInt("{{ anomaly_count }}") || 0;
+
+let simData  = null;   // loaded lazily on first Start
+let simIndex = 0;
+let simTimer = null;
+let graphReady = false;
+
+function findColumn(row, candidates) {
+    const keys = Object.keys(row);
+    for (const c of candidates) {
+        const found = keys.find(k =>
+            k.toLowerCase().replace(/[^a-z0-9]/g, "").includes(c.toLowerCase().replace(/[^a-z0-9]/g, ""))
+        );
+        if (found) return found;
     }
-    function startSimulation() {
-        if (!simData || simData.length === 0) {
-            alert("No telemetry data available for simulation.");
-            return;
-        }
-        document.getElementById("sim-panel").style.display = "block";
-        document.getElementById("sim-live-badge").style.display = "inline-block";
-        document.getElementById("btnStart").disabled = true;
-        document.getElementById("btnPause").disabled = false;
-        const consoleBox = document.getElementById("simAlertsConsole");
-        if (simIndex === 0) {
-            consoleBox.innerHTML = '<div class="text-success">[Info] Starting real-time simulation...</div>';
-            addAlertLog("Takeoff initiated. System diagnostics online.", 0);
-        }
-        if (!graphReady) {
-            initLiveGraph();
-            graphReady = true;
-        }
-        if (!simTimer) {
-            simTimer = setInterval(simulationTick, 300);
-        }
+    return null;
+}
+
+async function loadTelemetry() {
+    document.getElementById("sim-status-msg").textContent = "Loading telemetry data…";
+    try {
+        const res = await fetch(`/api/telemetry/${encodeURIComponent(FILENAME)}`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        simData = await res.json();
+        document.getElementById("sim-status-msg").textContent =
+            `${simData.length} records loaded. Playing back at 300 ms intervals.`;
+    } catch (err) {
+        document.getElementById("sim-status-msg").textContent =
+            "Failed to load telemetry: " + err.message;
     }
-    function pauseSimulation() {
-        if (simTimer) {
-            clearInterval(simTimer);
-            simTimer = null;
-        }
-        document.getElementById("sim-live-badge").style.display = "none";
-        document.getElementById("btnStart").disabled = false;
-        document.getElementById("btnPause").disabled = true;
-        addAlertLog("Simulation paused.", null);
+}
+
+function startSimulation() {
+    if (!simData) {
+        loadTelemetry().then(() => { if (simData) _doStart(); });
+        return;
     }
-    function resetSimulation() {
+    _doStart();
+}
+
+function _doStart() {
+    if (!simData || simData.length === 0) { alert("No telemetry data available."); return; }
+    document.getElementById("sim-panel").style.display = "block";
+    document.getElementById("sim-live-badge").style.display = "inline-block";
+    document.getElementById("btnStart").disabled = true;
+    document.getElementById("btnPause").disabled = false;
+
+    const console_ = document.getElementById("simAlertsConsole");
+    if (simIndex === 0) {
+        console_.innerHTML = '<div class="text-success">[Info] Starting real-time simulation…</div>';
+        addAlertLog("Takeoff initiated. Diagnostics online.", 0);
+    }
+    if (!graphReady) { initLiveGraph(); graphReady = true; }
+    if (!simTimer) simTimer = setInterval(simulationTick, 300);
+}
+
+function pauseSimulation() {
+    if (simTimer) { clearInterval(simTimer); simTimer = null; }
+    document.getElementById("sim-live-badge").style.display = "none";
+    document.getElementById("btnStart").disabled = false;
+    document.getElementById("btnPause").disabled = true;
+    addAlertLog("Simulation paused.", null);
+}
+
+function resetSimulation() {
+    pauseSimulation();
+    simIndex = 0;
+    graphReady = false;
+    startSimulation();
+}
+
+function addAlertLog(msg, timeVal) {
+    const box = document.getElementById("simAlertsConsole");
+    const ts  = timeVal !== null ? `[T+${parseFloat(timeVal).toFixed(1)}s]` : "[Log]";
+    let cls = "text-success";
+    if (msg.includes("outlier") || msg.includes("Anomaly") || msg.includes("spike")) cls = "text-danger fw-bold";
+    else if (msg.includes("warning") || msg.includes("limit")) cls = "text-warning";
+    else if (msg.includes("paused")) cls = "text-secondary";
+    box.innerHTML += `<div class="${cls}">${ts} ${msg}</div>`;
+    box.scrollTop = box.scrollHeight;
+}
+
+function simulationTick() {
+    if (!simData || simIndex >= simData.length) {
         pauseSimulation();
-        simIndex = 0;
-        initLiveGraph();
-        graphReady = true;
-        startSimulation();
+        document.getElementById("btnStart").disabled = false;
+        addAlertLog("Playback complete.", null);
+        return;
     }
-    function addAlertLog(msg, timeVal) {
-        const consoleBox = document.getElementById("simAlertsConsole");
-        const timeStr = timeVal !== null ? `[T+${parseFloat(timeVal).toFixed(1)}s]` : "[Log]";
-        let colorClass = "text-success";
-        if (msg.includes("outlier") || msg.includes("Anomaly") || msg.includes("spike")) {
-            colorClass = "text-danger fw-bold";
-        } else if (msg.includes("warning") || msg.includes("limit")) {
-            colorClass = "text-warning";
-        } else if (msg.includes("paused")) {
-            colorClass = "text-secondary";
-        }
-        consoleBox.innerHTML += `<div class="${colorClass}">${timeStr} ${msg}</div>`;
-        consoleBox.scrollTop = consoleBox.scrollHeight;
+    const row = simData[simIndex];
+    const altCol   = findColumn(row, ["altitude", "alt", "height"]);
+    const velCol   = findColumn(row, ["velocity", "vel", "speed"]);
+    const timeCol  = findColumn(row, ["time", "timestamp", "sec"]);
+    const latCol   = findColumn(row, ["latitude", "lat"]);
+    const lonCol   = findColumn(row, ["longitude", "lon", "lng"]);
+    const phaseCol = findColumn(row, ["FlightPhase", "flightphase", "phase"]);
+
+    const currentAlt   = altCol  ? parseFloat(row[altCol])  : null;
+    const currentVel   = velCol  ? parseFloat(row[velCol])  : null;
+    const currentTime  = timeCol ? parseFloat(row[timeCol]) : simIndex;
+    const currentPhase = phaseCol ? row[phaseCol] : null;
+
+    document.getElementById("sim-row-num").textContent  = simIndex + 1;
+    document.getElementById("sim-alt-live").textContent = currentAlt  !== null ? currentAlt.toFixed(2)  + " m"   : "N/A";
+    document.getElementById("sim-vel-live").textContent = currentVel  !== null ? currentVel.toFixed(2)  + " m/s" : "N/A";
+    const phaseEl = document.getElementById("sim-phase-live");
+    if (currentPhase) {
+        phaseEl.textContent = currentPhase;
+        phaseEl.className = `sim-kpi-val badge phase-${currentPhase} fs-5`;
     }
-    function simulationTick() {
-        if (simIndex >= simData.length) {
-            pauseSimulation();
-            document.getElementById("btnStart").disabled = false;
-            addAlertLog("Simulation playback completed.", null);
-            return;
-        }
-        const row = simData[simIndex];
-        // Column Auto-detection variations
-        const altCol = findColumn(row, ["altitude", "alt", "height", "altitude_m"]);
-        const velCol = findColumn(row, ["velocity", "vel", "speed", "velocity_ms"]);
-        const accCol = findColumn(row, ["acceleration", "accel", "acc", "acceleration_mss"]);
-        const timeCol = findColumn(row, ["time", "timestamp", "sec", "seconds"]);
-        const latCol = findColumn(row, ["latitude", "lat"]);
-        const lonCol = findColumn(row, ["longitude", "lon", "lng"]);
-        const currentAlt = altCol ? parseFloat(row[altCol]) : null;
-        const currentVel = velCol ? parseFloat(row[velCol]) : null;
-        const currentAcc = accCol ? parseFloat(row[accCol]) : null;
-        const currentTime = timeCol ? parseFloat(row[timeCol]) : simIndex;
-        // Update Sim KPI panel values
-        document.getElementById("sim-row-num").textContent = simIndex + 1;
-        document.getElementById("sim-alt-live").textContent = currentAlt !== null ? currentAlt.toFixed(2) + " m" : "N/A";
-        document.getElementById("sim-vel-live").textContent = currentVel !== null ? currentVel.toFixed(2) + " m/s" : "N/A";
-        document.getElementById("sim-acc-live").textContent = currentAcc !== null ? currentAcc.toFixed(2) + " m/s²" : "N/A";
-        // Count anomalies up to this index
-        let anomaliesEncountered = 0;
-        for (let i = 0; i <= simIndex; i++) {
-            if (simData[i]["Anomaly"] === -1) {
-                anomaliesEncountered++;
-            }
-        }
-        // Calculate dynamic running health score (PART 2)
-        let runningHealth = 100;
-        if (finalHealthScore < 100 && finalAnomalyCount > 0) {
-            const ratio = Math.min(1.0, anomaliesEncountered / finalAnomalyCount);
-            runningHealth = 100 - Math.round(ratio * (100 - finalHealthScore));
-        }
-        // Update Health Score elements dynamically
-        const healthValEl = document.getElementById("live-health-val");
-        const healthBarEl = document.getElementById("live-health-bar");
-        const healthAlertEl = document.getElementById("live-health-alert");
-        if (healthValEl) {
-            let colorClass = "text-success";
-            let statusText = "🟢 EXCELLENT STATUS";
-            if (runningHealth < 60) {
-                colorClass = "text-danger";
-                statusText = "🔴 CRITICAL ALERT";
-            } else if (runningHealth < 80) {
-                colorClass = "text-warning";
-                statusText = "🟡 FLIGHT WARNING";
-            } else if (runningHealth < 90) {
-                colorClass = "text-info";
-                statusText = "🔵 HEALTHY STATUS";
-            }
-            healthValEl.innerHTML = `<span class="${colorClass}">${runningHealth} / 100</span>`;
-            if (healthBarEl) {
-                healthBarEl.style.width = `${runningHealth}%`;
-                healthBarEl.className = `progress-bar bg-${colorClass.replace("text-", "")} progress-bar-striped progress-bar-animated`;
-            }
-            if (healthAlertEl) {
-                healthAlertEl.textContent = statusText;
-                healthAlertEl.className = `alert alert-${colorClass.replace("text-", "") === "info" ? "info" : (colorClass.replace("text-", "") === "success" ? "success" : (colorClass.replace("text-", "") === "warning" ? "warning text-dark" : "danger"))} py-2 mb-0 fw-semibold fs-5`;
-            }
-        }
-        // Animated GPS position updates (PART 3)
-        if (latCol && lonCol) {
-            const currentLat = parseFloat(row[latCol]);
-            const currentLon = parseFloat(row[lonCol]);
-            const mapContainer = document.getElementById("sim-gps-map");
-            const mapDiv = mapContainer ? mapContainer.querySelector(".plotly-graph-div") : null;
-            if (mapDiv) {
-                Plotly.restyle(mapDiv.id, {
-                    lat: [[currentLat]],
-                    lon: [[currentLon]]
-                }, [4]); // Restyle trace index 4 (Current Position marker)
-            }
-        }
-        // Log events chronologically to alert console
-        if (simIndex % 10 === 0 && currentAlt !== null) {
-            addAlertLog(`Telemetry check: altitude at ${currentAlt.toFixed(1)}m.`, currentTime);
-        }
-        if (row["Anomaly"] === -1) {
-            addAlertLog(`Outlier detected: anomalous parameters flagged at record #${simIndex}!`, currentTime);
-        }
-        // Extend Plotly trace smoothly
-        const xVal = timeCol ? row[timeCol] : simIndex;
-        const yVal = altCol ? row[altCol] : (velCol ? row[velCol] : 0);
-        Plotly.extendTraces("sim-live-graph", { x: [[xVal]], y: [[yVal]] }, [0]);
-        simIndex++;
+
+    // Dynamic health score
+    let anomaliesSeen = 0;
+    for (let i = 0; i <= simIndex; i++) {
+        if (simData[i]["Anomaly"] === -1) anomaliesSeen++;
     }
-    function initLiveGraph() {
-        const firstRow = simData[0];
-        const altCol = findColumn(firstRow, ["altitude", "alt", "height", "altitude_m"]);
-        const velCol = findColumn(firstRow, ["velocity", "vel", "speed", "velocity_ms"]);
-        const timeCol = findColumn(firstRow, ["time", "timestamp", "sec", "seconds"]);
-        const xLabel = timeCol || "Record ID";
-        const yLabel = altCol || (velCol || "Value");
-        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-        const bgColor = isDark ? "#1e1e2e" : "#ffffff";
-        const fontColor = isDark ? "#e0e0e0" : "#212529";
-        const gridColor = isDark ? "#2e2e44" : "#e0e0e0";
-        const trace = {
-            x: [], y: [],
-            mode: "lines+markers",
-            type: "scatter",
-            name: yLabel,
-            line: { color: "#0d6efd", width: 2 },
-            marker: { size: 5 }
-        };
-        const layout = {
-            title: { text: `Real-time Telemetry: ${yLabel} vs ${xLabel}`, font: { color: fontColor } },
-            xaxis: { title: xLabel, color: fontColor, gridcolor: gridColor },
-            yaxis: { title: yLabel, color: fontColor, gridcolor: gridColor },
-            height: 350,
-            margin: { t: 45, l: 55, r: 20, b: 45 },
-            paper_bgcolor: bgColor,
-            plot_bgcolor: bgColor,
-            font: { color: fontColor }
-        };
-        Plotly.newPlot("sim-live-graph", [trace], layout, { responsive: true });
+    let runHealth = 100;
+    if (finalHealth < 100 && finalAnomalies > 0) {
+        const ratio = Math.min(1.0, anomaliesSeen / finalAnomalies);
+        runHealth = 100 - Math.round(ratio * (100 - finalHealth));
     }
+
+    const hVal  = document.getElementById("live-health-val");
+    const hBar  = document.getElementById("live-health-bar");
+    const hAlert = document.getElementById("live-health-alert");
+    if (hVal) {
+        let col = "success", status = "🟢 EXCELLENT STATUS";
+        if (runHealth < 60)      { col = "danger";  status = "🔴 CRITICAL ALERT"; }
+        else if (runHealth < 80) { col = "warning"; status = "🟡 FLIGHT WARNING"; }
+        else if (runHealth < 90) { col = "info";    status = "🔵 HEALTHY STATUS"; }
+        hVal.innerHTML = `<span class="text-${col}">${runHealth} / 100</span>`;
+        if (hBar)   { hBar.style.width  = `${runHealth}%`; hBar.className = `progress-bar bg-${col} progress-bar-striped progress-bar-animated`; }
+        if (hAlert) { hAlert.textContent = status; hAlert.className = `alert alert-${col === "warning" ? "warning text-dark" : col} py-2 mb-0 fw-semibold fs-5`; }
+    }
+
+    // Animate GPS 2D marker
+    if (latCol && lonCol) {
+        const mapContainer = document.getElementById("sim-gps-map");
+        const mapDiv = mapContainer ? mapContainer.querySelector(".plotly-graph-div") : null;
+        if (mapDiv) {
+            Plotly.restyle(mapDiv.id, { lat: [[parseFloat(row[latCol])]], lon: [[parseFloat(row[lonCol])]] }, [4]);
+        }
+    }
+
+    // Alert log
+    if (simIndex % 10 === 0 && currentAlt !== null) {
+        addAlertLog(`Telemetry check: altitude ${currentAlt.toFixed(1)} m.`, currentTime);
+    }
+    if (row["Anomaly"] === -1) {
+        addAlertLog(`Outlier flagged at record #${simIndex}!`, currentTime);
+    }
+
+    // Extend live graph
+    const xVal = timeCol ? row[timeCol] : simIndex;
+    const yVal = altCol  ? row[altCol]  : (velCol ? row[velCol] : 0);
+    Plotly.extendTraces("sim-live-graph", { x: [[xVal]], y: [[yVal]] }, [0]);
+
+    simIndex++;
+}
+
+function initLiveGraph() {
+    if (!simData || simData.length === 0) return;
+    const row    = simData[0];
+    const altCol = findColumn(row, ["altitude", "alt", "height"]);
+    const velCol = findColumn(row, ["velocity", "vel", "speed"]);
+    const timeCol = findColumn(row, ["time", "timestamp", "sec"]);
+    const xLabel = timeCol || "Record ID";
+    const yLabel = altCol || (velCol || "Value");
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const bg  = isDark ? "#1e1e2e" : "#ffffff";
+    const fg  = isDark ? "#e0e0e0" : "#212529";
+    const grid = isDark ? "#2e2e44" : "#e0e0e0";
+
+    Plotly.newPlot("sim-live-graph", [{
+        x: [], y: [],
+        mode: "lines+markers", type: "scatter", name: yLabel,
+        line: { color: "#0d6efd", width: 2 }, marker: { size: 5 }
+    }], {
+        title: { text: `Real-time: ${yLabel} vs ${xLabel}`, font: { color: fg } },
+        xaxis: { title: xLabel, color: fg, gridcolor: grid },
+        yaxis: { title: yLabel, color: fg, gridcolor: grid },
+        height: 350, margin: { t: 45, l: 55, r: 20, b: 45 },
+        paper_bgcolor: bg, plot_bgcolor: bg, font: { color: fg }
+    }, { responsive: true });
+}
 </script>
 {% endblock %}

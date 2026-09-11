@@ -1,0 +1,26 @@
+# AEROFUSION AI — Python dependencies
+# Install with: pip install -r requirements.txt
+
+# Web framework
+Flask==3.0.3
+Werkzeug==3.0.3
+
+# Environment variables
+python-dotenv==1.0.1
+
+# Data processing
+pandas==2.2.2
+numpy==1.26.4
+
+# Machine learning
+scikit-learn==1.5.1
+scipy==1.13.1
+
+# Visualisation
+plotly==5.22.0
+
+# PDF generation
+reportlab==4.2.2
+
+# Optional: embed chart images in PDF (install separately if needed)
+# kaleido==0.2.1

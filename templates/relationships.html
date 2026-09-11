@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
 {% block title %}AEROFUSION AI - Choose Visualizations{% endblock %}
-
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
@@ -11,13 +9,16 @@
             </div>
             <div class="card-body p-4">
                 <form action="/visualize" method="POST">
+                    <!-- CSRF & file reference -->
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="filename" value="{{ filename }}">
-                    
+
                     <h5 class="text-primary mb-3">1. Check Relationships to Graph:</h5>
                     <div class="card bg-light p-3 mb-4" style="max-height: 250px; overflow-y: auto;">
                         {% for relation in relationships %}
                         <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" name="relationships" id="rel_{{ loop.index }}" value="{{ relation }}">
+                            <input class="form-check-input" type="checkbox"
+                                   name="relationships" id="rel_{{ loop.index }}" value="{{ relation }}" checked>
                             <label class="form-check-label text-dark fw-semibold" for="rel_{{ loop.index }}">
                                 {{ relation }}
                             </label>
@@ -26,31 +27,54 @@
                     </div>
 
                     <div class="row">
-                        <!-- Scaling Method selection -->
-                        <div class="col-md-6 mb-4">
+                        <!-- Scaling Method -->
+                        <div class="col-md-4 mb-4">
                             <h5 class="text-success mb-3">2. Scaling Method:</h5>
-                            <label for="scalingSelect" class="form-label text-muted small">Standardizes dynamic ranges of different parameters.</label>
+                            <label for="scalingSelect" class="form-label text-muted small">
+                                Standardises dynamic ranges of different parameters.
+                            </label>
                             <select name="scaling" id="scalingSelect" class="form-select py-2">
                                 <option value="none">No Scaling (Raw values)</option>
-                                <option value="minmax">Min-Max Scaling (Scale to 0-1)</option>
-                                <option value="standard">Standard Scaling (Z-score mean=0, std=1)</option>
+                                <option value="minmax">Min-Max Scaling (0–1)</option>
+                                <option value="standard">Standard Scaling (Z-score)</option>
                             </select>
                         </div>
 
-                        <!-- Graph Type selection -->
-                        <div class="col-md-6 mb-4">
+                        <!-- Graph Type -->
+                        <div class="col-md-4 mb-4">
                             <h5 class="text-warning mb-3">3. Graph Type:</h5>
-                            <label for="graphTypeSelect" class="form-label text-muted small">Select drawing element for plot points.</label>
+                            <label for="graphTypeSelect" class="form-label text-muted small">
+                                Select drawing element for plot points.
+                            </label>
                             <select name="graph_type" id="graphTypeSelect" class="form-select py-2">
                                 <option value="line">Line Plot</option>
                                 <option value="scatter">Scatter Plot</option>
                                 <option value="bar">Bar Plot</option>
                             </select>
                         </div>
+
+                        <!-- Anomaly Sensitivity Slider -->
+                        <div class="col-md-4 mb-4">
+                            <h5 class="text-danger mb-3">4. Anomaly Sensitivity:</h5>
+                            <label for="contaminationRange" class="form-label text-muted small">
+                                Isolation Forest contamination:
+                                <strong id="contaminationLabel">2%</strong>
+                            </label>
+                            <input type="range" class="form-range" id="contaminationRange"
+                                   name="contamination" min="0.01" max="0.20" step="0.01" value="0.02"
+                                   oninput="document.getElementById('contaminationLabel').textContent =
+                                       Math.round(this.value * 100) + '%'">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">1% (fewer)</small>
+                                <small class="text-muted">20% (more)</small>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="border-top pt-3 text-end">
-                        <a href="/analyze/{{ filename }}" class="btn btn-secondary px-4 py-2 me-2">Back to Columns</a>
+                    <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                        <a href="/analyze/{{ filename }}" class="btn btn-secondary px-4 py-2">
+                            ← Back to Columns
+                        </a>
                         <button type="submit" class="btn btn-primary px-5 py-2">
                             Generate Dashboard 🚀
                         </button>

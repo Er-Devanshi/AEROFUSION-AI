@@ -1,0 +1,54 @@
+# AEROFUSION AI — Git ignore rules
+
+# Environment / secrets
+.env
+.env.*
+*.env
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Uploaded telemetry files (user data — don't commit)
+uploads/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+
+# IDE / editor configs
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Generated PDFs (re-generated on demand)
+*.pdf
+
+# Logs
+*.log
+logs/
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Database (SQLite history file — optional to commit)
+aerofusion_history.db
