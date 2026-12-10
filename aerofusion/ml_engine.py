@@ -164,7 +164,29 @@ def compute_forecast(df: pd.DataFrame, n_steps: int = 10) -> dict:
     if time_col is None or len(df) < 5:
         return result
 
-    times = df[time_col].values.astype(float)
+    # Convert times to numeric format
+    times_col = df[time_col]
+    if pd.api.types.is_numeric_dtype(times_col):
+        times = times_col.values.astype(float)
+    else:
+        # Convert datetime strings to numeric seconds since start
+        try:
+            times_dt = pd.to_datetime(times_col, errors='coerce')
+            valid_indices = ~times_dt.isna()
+            if valid_indices.sum() < 2:
+                return result  # Not enough valid timestamps
+            times_numeric = (times_dt - times_dt.min()).dt.total_seconds().values
+            # Replace NaN with interpolation
+            if times_numeric[valid_indices].size > 0:
+                valid_times = times_numeric[valid_indices]
+                valid_idx = np.where(valid_indices)[0]
+                times_numeric[~valid_indices] = np.interp(
+                    np.where(~valid_indices)[0], valid_idx, valid_times
+                )
+            times = times_numeric.astype(float)
+        except Exception:
+            # If conversion fails, use row indices as time proxy
+            times = np.arange(len(times_col), dtype=float)
     # Use the latter 30% of the series as the fitting window (min 5 rows)
     window_size = max(5, int(len(df) * 0.30))
     t_window    = times[-window_size:]
@@ -481,9 +503,24 @@ def compute_telemetry_report(filepath: str, relationships: list,
     # ---- 8. Engineering metrics --------------------------------------------
     engineering_metrics = {}
     if time_col and len(df) > 1:
-        engineering_metrics["Flight Duration"] = (
-            f"{round(df[time_col].max() - df[time_col].min(), 2)} s"
-        )
+        # Handle both numeric and datetime timestamps
+        try:
+            times_col = df[time_col]
+            # Try numeric subtraction first
+            if pd.api.types.is_numeric_dtype(times_col):
+                duration = round(times_col.max() - times_col.min(), 2)
+            else:
+                # Convert to datetime and calculate duration in seconds
+                times_dt = pd.to_datetime(times_col, errors='coerce')
+                valid_times = times_dt.dropna()
+                if len(valid_times) >= 2:
+                    duration = round((valid_times.max() - valid_times.min()).total_seconds(), 2)
+                else:
+                    duration = 0
+            engineering_metrics["Flight Duration"] = f"{duration} s"
+        except Exception:
+            # Silently skip if duration cannot be calculated
+            pass
     if alt_col:
         engineering_metrics["Maximum Altitude"] = f"{round(df[alt_col].max(), 2)} m"
         engineering_metrics["Average Altitude"]  = f"{round(df[alt_col].mean(), 2)} m"
@@ -516,13 +553,29 @@ def compute_telemetry_report(filepath: str, relationships: list,
         )
 
     if alt_col and time_col and len(df) > 1:
-        alts  = df[alt_col].values; times = df[time_col].values
+        alts  = df[alt_col].values
+        times_col = df[time_col]
+        
+        # Convert times to numeric for calculations
+        if pd.api.types.is_numeric_dtype(times_col):
+            times = times_col.values
+        else:
+            # Convert datetime strings to seconds since start
+            try:
+                times_dt = pd.to_datetime(times_col, errors='coerce')
+                times_numeric = (times_dt - times_dt.min()).dt.total_seconds().values
+                times = times_numeric
+            except Exception:
+                # If conversion fails, use row indices as time proxy
+                times = np.arange(len(times_col), dtype=float)
+        
         climbs, descents = [], []
         for i in range(len(df) - 1):
-            dt = times[i+1] - times[i]
-            if dt > 0:
-                rate = (alts[i+1] - alts[i]) / dt
-                (climbs if rate > 0 else descents).append(abs(rate))
+            if pd.notnull(alts[i]) and pd.notnull(alts[i+1]) and pd.notnull(times[i]) and pd.notnull(times[i+1]):
+                dt = times[i+1] - times[i]
+                if dt > 0:
+                    rate = (alts[i+1] - alts[i]) / dt
+                    (climbs if rate > 0 else descents).append(abs(rate))
         engineering_metrics["Average Climb Rate"] = (
             f"{round(sum(climbs) / len(climbs) if climbs else 0, 2)} m/s"
         )

@@ -92,6 +92,9 @@
                 <a href="#charts"      class="list-group-item list-group-item-action py-2">📈 Relationship Charts</a>
                 <a href="#pca"         class="list-group-item list-group-item-action py-2">🧠 PCA Analytics</a>
                 <a href="#outliers"    class="list-group-item list-group-item-action py-2">🚨 Outlier Timeline</a>
+                <a href="#feature_drivers" class="list-group-item list-group-item-action py-2">🔍 Feature Drivers</a>
+                <a href="#anomaly_comparison" class="list-group-item list-group-item-action py-2">⚖️ Methods Comparison</a>
+                <a href="#forecast"    class="list-group-item list-group-item-action py-2">📈 Forecast</a>
                 <a href="#statistics"  class="list-group-item list-group-item-action py-2">📋 Parameter Stats</a>
                 <a href="#parameters"  class="list-group-item list-group-item-action py-2">⚙️ Flight Metrics</a>
                 <a href="#gps"         class="list-group-item list-group-item-action py-2">🗺️ GPS 2D Path</a>
@@ -337,6 +340,9 @@
                             <div class="alert alert-info py-2 small mb-0 mt-2">
                                 <strong>Interpretation:</strong><br>
                                 {{ pc1_summary }}<br>{{ pc2_summary }}
+                                {% if pca_total_variance %}
+                                <br><strong>Variance Explained:</strong> PC1: {{ pca_explained_variance[0] }}%, PC2: {{ pca_explained_variance[1] }}% (Total: {{ pca_total_variance }}%)
+                                {% endif %}
                             </div>
                             {% else %}
                             <div class="alert alert-secondary text-center py-5 mb-0 border-0">
@@ -397,6 +403,184 @@
                     </div>
                 </div>
             </div>
+        </section>
+
+        <!-- SECTION: Anomaly Feature Contributions -->
+        <section id="feature_drivers" class="mb-4">
+            {% if feature_contributions %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🔍 Anomaly Feature Drivers</h5>
+                    <span class="badge bg-info text-dark">{{ feature_contributions|length }} anomalies analyzed</span>
+                </div>
+                <div class="card-body p-0">
+                    <small class="text-muted d-block p-3 pb-0">
+                        <strong>Note:</strong> These are the parameters that deviated most (in statistical terms) in anomalous records. 
+                        High Z-scores indicate unusual values relative to the dataset mean and variability.
+                    </small>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Record</th>
+                                    <th>Top Deviation</th>
+                                    <th>Z-Score</th>
+                                    <th>Other Contributing Features</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for contrib in feature_contributions[:5] %}
+                                <tr>
+                                    <td class="fw-semibold">#{{ contrib.record }}</td>
+                                    <td><span class="badge bg-danger">{{ contrib.top_feature }}</span></td>
+                                    <td><strong>{{ contrib.top_z_score }}</strong></td>
+                                    <td class="small text-muted">
+                                        {% for c in contrib.contributions[1:] %}
+                                        {{ c.feature }} ({{ c.z_score }}){% if not loop.last %} · {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- SECTION: Anomaly Detection Methods Comparison -->
+        <section id="anomaly_comparison" class="mb-4">
+            {% if zscore_count is defined and zscore_count > 0 %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">⚖️ Anomaly Detection Methods Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center g-3">
+                        <div class="col-md-4">
+                            <div class="card border-0 shadow-sm h-100" style="background-color: var(--card-bg);">
+                                <div class="card-body">
+                                    <small class="text-muted d-block">Isolation Forest</small>
+                                    <div class="fs-4 fw-bold text-danger">{{ anomaly_count }}</div>
+                                    <span class="small text-muted">anomalies flagged</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-0 shadow-sm h-100" style="background-color: var(--card-bg);">
+                                <div class="card-body">
+                                    <small class="text-muted d-block">Rolling Z-Score</small>
+                                    <div class="fs-4 fw-bold text-warning">{{ zscore_count }}</div>
+                                    <span class="small text-muted">anomalies flagged</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-0 shadow-sm h-100" style="background-color: var(--card-bg);">
+                                <div class="card-body">
+                                    <small class="text-muted d-block">Agreement (Both)</small>
+                                    <div class="fs-4 fw-bold text-success">{{ zscore_agreement }}</div>
+                                    <span class="small text-muted">flagged by both methods</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-info py-2 small mt-3 mb-0">
+                        <strong>How to interpret:</strong> Records flagged by both methods are more likely to be true anomalies. 
+                        Isolation Forest detects multivariate outliers; Rolling Z-Score detects statistical deviations in time-series context.
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- SECTION: Short-Term Forecast -->
+        <section id="forecast" class="mb-4">
+            {% if forecast and forecast.has_forecast %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">📈 Short-Term Forecast (Linear Trend)</h5>
+                </div>
+                <div class="card-body">
+                    {% if forecast.fuel_alert %}
+                    <div class="alert alert-danger fw-semibold mb-3">⚠️ {{ forecast.fuel_alert }}</div>
+                    {% endif %}
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm" style="background-color: var(--card-bg);">
+                                <div class="card-body">
+                                    <h6 class="border-bottom pb-2">📏 Altitude Trend</h6>
+                                    <div class="fs-5 fw-bold text-primary mb-2">
+                                        {% if forecast.altitude_trend == 'rising' %}
+                                        ⬆️ Rising
+                                        {% elif forecast.altitude_trend == 'falling' %}
+                                        ⬇️ Falling
+                                        {% else %}
+                                        ➡️ Stable
+                                        {% endif %}
+                                    </div>
+                                    {% if forecast.altitude_forecast %}
+                                    <small class="text-muted">Next 10 steps forecast:</small>
+                                    <table class="table table-sm mb-0">
+                                        <thead class="table-light">
+                                            <tr><th>Step</th><th>Projected Alt (m)</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for f in forecast.altitude_forecast[:5] %}
+                                            <tr>
+                                                <td>+{{ f.step }}</td>
+                                                <td>{{ f.value }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm" style="background-color: var(--card-bg);">
+                                <div class="card-body">
+                                    <h6 class="border-bottom pb-2">🏃 Velocity Trend</h6>
+                                    <div class="fs-5 fw-bold text-warning mb-2">
+                                        {% if forecast.velocity_trend == 'rising' %}
+                                        ⬆️ Increasing
+                                        {% elif forecast.velocity_trend == 'falling' %}
+                                        ⬇️ Decreasing
+                                        {% else %}
+                                        ➡️ Stable
+                                        {% endif %}
+                                    </div>
+                                    {% if forecast.velocity_forecast %}
+                                    <small class="text-muted">Next 10 steps forecast:</small>
+                                    <table class="table table-sm mb-0">
+                                        <thead class="table-light">
+                                            <tr><th>Step</th><th>Projected Vel (m/s)</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for f in forecast.velocity_forecast[:5] %}
+                                            <tr>
+                                                <td>+{{ f.step }}</td>
+                                                <td>{{ f.value }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info py-2 small mb-0">
+                        <strong>How to interpret:</strong> This forecast uses linear regression on the last 30% of your data to project trends forward. 
+                        It assumes the recent trend continues. Use it to understand current trajectory, not as a guaranteed prediction.
+                    </div>
+                </div>
+            </div>
+            {% endif %}
         </section>
 
         <!-- SECTION: Statistics Table -->

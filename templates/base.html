@@ -314,8 +314,9 @@
         document.addEventListener("DOMContentLoaded", function () {
             const forms = document.querySelectorAll("form");
             forms.forEach(form => {
-                // Ignore PDF report download trigger, which yields download attachment directly
-                if (form.getAttribute("action") === "/download_report") {
+                // Ignore download triggers, which yield download attachments directly
+                if (form.getAttribute("action") === "/download_report" || 
+                    form.getAttribute("action") === "/export_anomalies") {
                     return;
                 }
                 form.addEventListener("submit", function (e) {

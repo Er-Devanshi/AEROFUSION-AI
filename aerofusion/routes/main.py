@@ -193,11 +193,18 @@ def visualize():
     pc1_summary = pc2_summary = "PCA requires at least 3 numeric columns."
     pc1_contributions = []
     pc2_contributions = []
+    pca_explained_variance = None
+    pca_total_variance = None
 
     if len(numeric_df.columns) >= 3:
         scaled = StandardScaler().fit_transform(numeric_df)
         pca    = PCA(n_components=2)
         result = pca.fit_transform(scaled)
+        
+        # Calculate explained variance
+        pca_explained_variance = [round(v * 100, 2) for v in pca.explained_variance_ratio_]
+        pca_total_variance = round(sum(pca_explained_variance), 2)
+        
         names  = numeric_df.columns
         pc1_contributions = sorted(
             [{"feature": f, "weight": round(abs(v)*100, 2)} for f, v in zip(names, pca.components_[0])],
@@ -207,8 +214,8 @@ def visualize():
             key=lambda x: x["weight"], reverse=True)
         top1 = [x["feature"] for x in pc1_contributions[:3]]
         top2 = [x["feature"] for x in pc2_contributions[:3]]
-        pc1_summary = f"PC1 is primarily influenced by {', '.join(top1)}."
-        pc2_summary = f"PC2 is primarily influenced by {', '.join(top2)}."
+        pc1_summary = f"PC1 ({pca_explained_variance[0]}%) is primarily influenced by {', '.join(top1)}."
+        pc2_summary = f"PC2 ({pca_explained_variance[1]}%) is primarily influenced by {', '.join(top2)}."
         pca_df = pd.DataFrame(result, columns=["PC1", "PC2"])
         pca_df["Record_ID"] = df.index
         if "FlightPhase" in df.columns:
@@ -327,6 +334,7 @@ def visualize():
     logger.info("Dashboard: %s | health=%d | anomalies=%d",
                 safe_name, report["health_score"], report["anomaly_count"])
 
+    # Add PCA explained variance (already calculated above)
     return render_template(
         "visualization.html",
         graph_html=graph_html,
@@ -342,12 +350,18 @@ def visualize():
         anomaly_count=report["anomaly_count"],
         anomaly_records=report["anomaly_records"],
         critical_events=report["critical_events"],
+        feature_contributions=report["feature_contributions"],
+        zscore_count=report["zscore_count"],
+        zscore_agreement=report["zscore_agreement"],
+        forecast=report["forecast"],
         anomaly_plot_html=anomaly_plot_html,
         pca_plot_html=pca_plot_html,
         pc1_contributions=pc1_contributions[:5],
         pc2_contributions=pc2_contributions[:5],
         pc1_summary=pc1_summary,
         pc2_summary=pc2_summary,
+        pca_explained_variance=pca_explained_variance,
+        pca_total_variance=pca_total_variance,
         map_html=map_html,
         map3d_html=map3d_html,
         phase_chart_html=phase_chart_html,
